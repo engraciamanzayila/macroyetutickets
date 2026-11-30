@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CalendarDays, Contact, CreditCard, Globe, MapPin, Save, Users } from "lucide-react";
+import { CalendarDays, Contact, CreditCard, Globe, Save, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -146,10 +146,13 @@ export function EventDetailsPanel({
     }
   };
 
-  const field = (label: string, key: keyof FormState, placeholder = "", type = "text") => (
+  const field = (label: string, key: keyof FormState, placeholder = "", type = "text") => {
+    const inputId = `event-${String(key)}`;
+    return (
     <div className="space-y-1.5">
-      <Label>{label}</Label>
+      <Label htmlFor={inputId}>{label}</Label>
       <Input
+        id={inputId}
         type={type}
         disabled={!canEdit || busy}
         value={String(form[key] ?? "")}
@@ -157,7 +160,8 @@ export function EventDetailsPanel({
         onChange={(event) => set(key, event.target.value as FormState[typeof key])}
       />
     </div>
-  );
+    );
+  };
 
   return (
     <section className="max-w-5xl space-y-5">
@@ -183,8 +187,8 @@ export function EventDetailsPanel({
           {field("Organização / produtor", "organizer_name", "Nome da organização")}
         </div>
         <div className="space-y-1.5">
-          <Label>Descrição pública</Label>
-          <Textarea disabled={!canEdit || busy} rows={6} value={form.description} onChange={(event) => set("description", event.target.value)} placeholder="Apresenta o evento, programação, principais atracções, regras e informações úteis para os participantes." />
+          <Label htmlFor="event-description">Descrição pública</Label>
+          <Textarea id="event-description" disabled={!canEdit || busy} rows={6} value={form.description} onChange={(event) => set("description", event.target.value)} placeholder="Apresenta o evento, programação, principais atracções, regras e informações úteis para os participantes." />
           <p className="text-xs text-muted-foreground">Esta descrição aparece na página pública do evento e ajuda os participantes a perceber o que vão encontrar.</p>
         </div>
       </div>
@@ -206,7 +210,7 @@ export function EventDetailsPanel({
       <div className="rounded-2xl border bg-card p-5 space-y-4">
         <div className="flex items-center gap-2"><CreditCard className="h-5 w-5 text-primary" /><h3 className="font-semibold">Instruções de pagamento</h3></div>
         <p className="text-sm text-muted-foreground">Texto apresentado ao cliente depois de reservar, na página de confirmação da encomenda. Mantém as instruções actualizadas e claras.</p>
-        <Textarea disabled={!canEdit || busy} rows={4} value={form.payment_info} onChange={(event) => set("payment_info", event.target.value)} placeholder="Indica os métodos disponíveis e as instruções necessárias para efectuar o pagamento." />
+        <Textarea id="event-payment-info" disabled={!canEdit || busy} rows={4} value={form.payment_info} onChange={(event) => set("payment_info", event.target.value)} placeholder="Indica os métodos disponíveis e as instruções necessárias para efectuar o pagamento." />
       </div>
 
       <div className="rounded-2xl border bg-card p-5 space-y-4">
