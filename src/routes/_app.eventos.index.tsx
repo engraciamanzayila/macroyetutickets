@@ -30,9 +30,20 @@ function Events() {
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["events"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("events").select("*, ticket_groups(count), tickets(count)").order("created_at", { ascending: false });
+      const [{ data, error }, { data: activeGroups, error: groupsError }] = await Promise.all([
+        supabase.from("events").select("*, tickets(count)").order("created_at", { ascending: false }),
+        supabase.from("ticket_groups").select("event_id").is("archived_at", null),
+      ]);
       if (error) throw error;
-      return data;
+      if (groupsError) throw groupsError;
+      const groupCounts = (activeGroups ?? []).reduce<Record<string, number>>((counts, group) => {
+        counts[group.event_id] = (counts[group.event_id] ?? 0) + 1;
+        return counts;
+      }, {});
+      return (data ?? []).map((event) => ({
+        ...event,
+        ticket_groups: [{ count: groupCounts[event.id] ?? 0 }],
+      }));
     },
   });
   const [open, setOpen] = useState(false);
