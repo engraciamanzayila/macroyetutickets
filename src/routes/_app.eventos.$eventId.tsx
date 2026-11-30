@@ -35,7 +35,6 @@ import { ContractPanel } from "@/components/event/ContractPanel";
 import { EventAssignmentPanel } from "@/components/event/EventAssignmentPanel";
 import { EventPublicationPanel } from "@/components/event/EventPublicationPanel";
 import { EventDetailsPanel } from "@/components/event/EventDetailsPanel";
-import { ReplaceTicketGroupsButton } from "@/components/event/ReplaceTicketGroupsButton";
 import { useAuth } from "@/lib/auth";
 import { APPROVAL_LABEL } from "@/lib/company";
 import { kz } from "@/lib/payments";
@@ -400,14 +399,7 @@ function EventPage() {
         <TabsContent value="grupos" className="space-y-6 mt-6">
           <EventFlyersPanel eventId={eventId} />
           <UploadPanel eventId={eventId} event={event} onDone={refresh} />
-          {isAdmin && event?.id === "b0f2ce95-3b5c-4d7c-8e0f-837c618ddc76" && activeGroups.length === 2 && (
-            <ReplaceTicketGroupsButton
-              eventId={eventId}
-              event={{ id: event.id, name: event.name, event_date: event.event_date, event_time: event.event_time, venue: event.venue, city: event.city, category: event.category, cover_url: event.cover_url }}
-              groups={activeGroups}
-              onDone={refresh}
-            />
-          )}
+
 
           {activeGroups.length > 0 && (
             <div className="rounded-2xl border bg-card">
