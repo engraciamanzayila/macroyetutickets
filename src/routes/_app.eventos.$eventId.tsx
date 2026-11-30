@@ -400,7 +400,7 @@ function EventPage() {
         <TabsContent value="grupos" className="space-y-6 mt-6">
           <EventFlyersPanel eventId={eventId} />
           <UploadPanel eventId={eventId} event={event} onDone={refresh} />
-          {isAdmin && event && activeGroups.length === 2 && (
+          {isAdmin && event?.id === "b0f2ce95-3b5c-4d7c-8e0f-837c618ddc76" && activeGroups.length === 2 && (
             <ReplaceTicketGroupsButton
               eventId={eventId}
               event={{ id: event.id, name: event.name, event_date: event.event_date, event_time: event.event_time, venue: event.venue, city: event.city, category: event.category, cover_url: event.cover_url }}
