@@ -55,6 +55,16 @@ function drawWrappedText(
   return Math.min(lines + (line ? 1 : 0), maxLines);
 }
 
+async function loadOfficialTicketLogo(background: "light" | "dark") {
+  const image = new Image();
+  image.decoding = "async";
+  image.src = background === "dark"
+    ? "/brand/my-tickets-logo-dark.png"
+    : "/brand/my-tickets-logo-light.png";
+  await image.decode();
+  return image;
+}
+
 export async function createStandardTicketArt(details: StandardTicketDetails) {
   const canvas = document.createElement("canvas");
   canvas.width = 900;
@@ -72,20 +82,18 @@ export async function createStandardTicketArt(details: StandardTicketDetails) {
   ctx.lineWidth = 3;
   ctx.strokeRect(28, 28, 844, 1544);
 
+  // The official white-wordmark variant is used on this dark navy header.
+  // The matching black-wordmark variant is available for light headers.
   ctx.fillStyle = "#142d59";
-  ctx.fillRect(28, 28, 844, 94);
-  ctx.fillStyle = "#f3bd42";
-  ctx.fillRect(64, 62, 34, 34);
-  ctx.strokeStyle = "#142d59";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(72, 70, 18, 18);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 36px sans-serif";
-  ctx.fillText("MY Tickets", 118, 88);
+  ctx.fillRect(28, 28, 844, 116);
+  ctx.fillStyle = "#ff9500";
+  ctx.fillRect(28, 140, 844, 4);
+  const officialLogo = await loadOfficialTicketLogo("dark");
+  ctx.drawImage(officialLogo, 64, 36, 250, 86);
   ctx.textAlign = "right";
-  ctx.fillStyle = "#dbe6f7";
-  ctx.font = "600 17px sans-serif";
-  ctx.fillText("INGRESSO DIGITAL", 836, 84);
+  ctx.fillStyle = "#e8eef8";
+  ctx.font = "700 17px sans-serif";
+  ctx.fillText("INGRESSO DIGITAL", 836, 88);
   ctx.textAlign = "left";
 
   // Left panel reserved for the complete official event artwork.
