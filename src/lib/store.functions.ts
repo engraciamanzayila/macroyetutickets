@@ -13,7 +13,7 @@ function publicClient() {
     return fetch(input, { ...init, headers });
   } } });
 }
-const columns = 'id,name,slug,description,event_date,event_time,venue,city,category,cover_url,registration_fields' as const;
+const columns = 'id,name,slug,description,event_date,event_time,venue,city,category,cover_url,registration_fields,organizer_name,contact_email,contact_phone,whatsapp_phone,website_url,instagram_url,facebook_url,tiktok_url' as const;
 export const listStoreEvents = createServerFn({ method: 'GET' }).handler(async () => {
   const sb = publicClient();
   const { data, error } = await sb.from('events').select(columns).eq('published', true).eq('approval_status', 'approved').order('event_date');
