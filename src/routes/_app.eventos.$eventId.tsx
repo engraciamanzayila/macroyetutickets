@@ -633,7 +633,7 @@ function EventPage() {
           )}
         </TabsContent>
 
-        {groups.some((g) => g.ticket_type.toUpperCase().includes("MESA")) && (
+        {activeGroups.some((g) => g.ticket_type.toUpperCase().includes("MESA")) && (
           <TabsContent value="mesas" className="mt-6">
             <TablesPanel eventId={eventId} eventName={event?.name ?? "Evento"} groups={activeGroups} />
           </TabsContent>
@@ -652,7 +652,7 @@ function EventPage() {
           <AdminDispatchPanel
             eventId={eventId}
             eventName={event?.name ?? "evento"}
-            groups={groups}
+            groups={activeGroups}
           />
           <SharesPanel eventId={eventId} groups={activeGroups} />
         </TabsContent>
