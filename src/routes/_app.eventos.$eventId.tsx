@@ -367,6 +367,7 @@ function EventPage() {
           {isAdmin && <TabsTrigger value="publicacao">Publicação na loja</TabsTrigger>}
           {isAdmin && <TabsTrigger value="responsavel">Responsável</TabsTrigger>}
         </TabsList>
+        </div>
         {(isAdmin || isPromoter) && event && (
           <TabsContent value="dados" className="mt-6">
             <EventDetailsPanel event={event} canEdit={isAdmin || (isPromoter && event.owner_id === session?.user.id)} />
