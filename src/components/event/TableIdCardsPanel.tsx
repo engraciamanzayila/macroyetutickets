@@ -8,6 +8,7 @@ import type { Group } from "@/lib/generate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { officialLogoDataUrl } from "@/lib/brand";
 
 type TableCard = {
   id: string;
@@ -280,6 +281,7 @@ export function TableIdCardsPanel({
     setPrinting(true);
     try {
       const { jsPDF } = await import("jspdf");
+      const officialLogo = await officialLogoDataUrl("light");
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const cardW = 94, cardH = 52, gapX = 6, gapY = 5;
       const marginX = (210 - (cardW * 2 + gapX)) / 2, marginY = 8, perPage = 10;
@@ -299,7 +301,7 @@ export function TableIdCardsPanel({
         pdf.line(x - 1, y + cardH, x + mark, y + cardH); pdf.line(x + cardW - mark, y + cardH, x + cardW + 1, y + cardH);
 
         pdf.setTextColor(35, 35, 35); pdf.setFont("helvetica", "bold"); pdf.setFontSize(8);
-        pdf.text("MY TICKETS", x + 5, y + 6);
+        pdf.addImage(officialLogo, "PNG", x + 5, y + 2, 22, 5);
         pdf.setFont("helvetica", "normal"); pdf.setFontSize(6.5);
         pdf.text(eventName || "Evento", x + 5, y + 10, { maxWidth: cardW - 10 });
         pdf.setFont("helvetica", "bold"); pdf.setFontSize(19);
