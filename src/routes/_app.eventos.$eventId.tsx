@@ -35,6 +35,7 @@ import { ContractPanel } from "@/components/event/ContractPanel";
 import { EventAssignmentPanel } from "@/components/event/EventAssignmentPanel";
 import { EventPublicationPanel } from "@/components/event/EventPublicationPanel";
 import { EventDetailsPanel } from "@/components/event/EventDetailsPanel";
+import { ReplaceTicketGroupsButton } from "@/components/event/ReplaceTicketGroupsButton";
 import { useAuth } from "@/lib/auth";
 import { APPROVAL_LABEL } from "@/lib/company";
 import { kz } from "@/lib/payments";
@@ -113,6 +114,7 @@ function EventPage() {
       }, {});
     },
   });
+  const activeGroups = useMemo(() => groups.filter((group) => !group.archived_at), [groups]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [genOpen, setGenOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
@@ -127,8 +129,8 @@ function EventPage() {
     null,
   );
   const selectedGroupIds = useMemo(
-    () => groups.filter((group) => selected.has(group.id)).map((group) => group.id),
-    [groups, selected],
+    () => activeGroups.filter((group) => selected.has(group.id)).map((group) => group.id),
+    [activeGroups, selected],
   );
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["groups", eventId] });
@@ -187,7 +189,7 @@ function EventPage() {
   };
   const copyLayoutToSameSize = async (g: Group) => {
     if (!g.layout) return toast.error("Este grupo ainda não tem QR posicionado.");
-    const targets = groups.filter(
+    const targets = activeGroups.filter(
       (x) =>
         x.id !== g.id &&
         x.art_width &&
@@ -204,7 +206,7 @@ function EventPage() {
   };
 
   const runGenerate = async () => {
-    const chosen = groups.filter((g) => selected.has(g.id));
+    const chosen = activeGroups.filter((g) => selected.has(g.id));
     const noLayout = chosen.filter((g) => !g.layout);
     if (noLayout.length)
       return toast.error(`Posicione o QR primeiro em: ${noLayout.map((g) => g.name).join(", ")}`);
@@ -242,7 +244,7 @@ function EventPage() {
   };
 
   const prepareSelectedGroupsForSharing = async () => {
-    const chosen = groups.filter((group) => selected.has(group.id));
+    const chosen = activeGroups.filter((group) => selected.has(group.id));
     if (!chosen.length) return toast.error("Selecione pelo menos um grupo");
     const invalidGroups = chosen.filter((group) => !group.layout || !group.art_path);
     if (invalidGroups.length) {
@@ -265,7 +267,7 @@ function EventPage() {
   };
 
   const addAdditionalTickets = async () => {
-    const group = groups.find((item) => item.id === additionalGroupId);
+    const group = activeGroups.find((item) => item.id === additionalGroupId);
     const amount = Number(additionalQuantity);
     if (!isAdmin)
       return toast.error("Só a administração pode aumentar a quantidade de um grupo já gerado.");
@@ -315,8 +317,8 @@ function EventPage() {
       ]);
     }
   };
-  const totalPlanned = groups.reduce((s, g) => s + g.quantity, 0);
-  const additionalGroup = groups.find((group) => group.id === additionalGroupId);
+  const totalPlanned = activeGroups.reduce((s, g) => s + g.quantity, 0);
+  const additionalGroup = activeGroups.find((group) => group.id === additionalGroupId);
 
   return (
     <div className="space-y-6">
@@ -329,7 +331,7 @@ function EventPage() {
         </Link>
         <h1 className="text-3xl font-bold mt-2">{event?.name}</h1>
         <p className="text-muted-foreground text-sm">
-          {groups.length} grupos · {totalPlanned} ingressos planeados
+          {activeGroups.length} grupos · {totalPlanned} ingressos planeados
           {event && (
             <>
               {" "}
@@ -347,10 +349,10 @@ function EventPage() {
           {(isAdmin || isPromoter) && <TabsTrigger value="dados">Dados do evento</TabsTrigger>}
           <TabsTrigger value="grupos">Grupos & geração</TabsTrigger>
           <TabsTrigger value="livre-transito">Livre-trânsito</TabsTrigger>
-          {groups.some((g) => g.ticket_type.toUpperCase().includes("MESA")) && (
+          {activeGroups.some((g) => g.ticket_type.toUpperCase().includes("MESA")) && (
             <TabsTrigger value="mesas">Mesas</TabsTrigger>
           )}
-          {groups.some((g) =>
+          {activeGroups.some((g) =>
             g.ticket_type.toUpperCase().includes("MESA") ||
             g.ticket_type.toUpperCase().includes("BOX") ||
             g.name.toUpperCase().includes("MESA") ||
@@ -375,7 +377,7 @@ function EventPage() {
           <FreeTransitPanel eventId={eventId} eventName={event?.name ?? "Evento"} eventCoverUrl={event?.cover_url ?? null} />
         </TabsContent>
         <TabsContent value="cartoes-id" className="mt-6">
-          <TableIdCardsPanel eventId={eventId} eventName={event?.name ?? "Evento"} groups={groups} />
+          <TableIdCardsPanel eventId={eventId} eventName={event?.name ?? "Evento"} groups={activeGroups} />
         </TabsContent>
 
         <TabsContent value="credenciamento" className="mt-6">
@@ -398,15 +400,23 @@ function EventPage() {
         <TabsContent value="grupos" className="space-y-6 mt-6">
           <EventFlyersPanel eventId={eventId} />
           <UploadPanel eventId={eventId} event={event} onDone={refresh} />
+          {isAdmin && event && activeGroups.length === 2 && (
+            <ReplaceTicketGroupsButton
+              eventId={eventId}
+              event={{ id: event.id, name: event.name, event_date: event.event_date, event_time: event.event_time, venue: event.venue, city: event.city, category: event.category, cover_url: event.cover_url }}
+              groups={activeGroups}
+              onDone={refresh}
+            />
+          )}
 
-          {groups.length > 0 && (
+          {activeGroups.length > 0 && (
             <div className="rounded-2xl border bg-card">
               <div className="flex flex-wrap items-center gap-3 justify-between p-4 border-b">
                 <label className="flex items-center gap-2 text-sm">
                   <Checkbox
-                    checked={selected.size === groups.length}
+                    checked={selected.size === activeGroups.length}
                     onCheckedChange={(v) =>
-                      setSelected(v ? new Set(groups.map((g) => g.id)) : new Set())
+                      setSelected(v ? new Set(activeGroups.map((g) => g.id)) : new Set())
                     }
                   />
                   Selecionar todos
@@ -429,7 +439,7 @@ function EventPage() {
                 </div>
               </div>
               <div className="divide-y">
-                {groups.map((g) => {
+                {activeGroups.map((g) => {
                   const made = g.tickets[0]?.count ?? 0;
                   return (
                     <div key={g.id} className="p-4 flex flex-wrap items-center gap-4">
@@ -625,7 +635,7 @@ function EventPage() {
 
         {groups.some((g) => g.ticket_type.toUpperCase().includes("MESA")) && (
           <TabsContent value="mesas" className="mt-6">
-            <TablesPanel eventId={eventId} eventName={event?.name ?? "Evento"} groups={groups} />
+            <TablesPanel eventId={eventId} eventName={event?.name ?? "Evento"} groups={activeGroups} />
           </TabsContent>
         )}
         <TabsContent value="ingressos" className="mt-6">
@@ -644,7 +654,7 @@ function EventPage() {
             eventName={event?.name ?? "evento"}
             groups={groups}
           />
-          <SharesPanel eventId={eventId} groups={groups} />
+          <SharesPanel eventId={eventId} groups={activeGroups} />
         </TabsContent>
         <TabsContent value="relatorio" className="mt-6">
           <ReportPanel eventId={eventId} eventName={event?.name ?? ""} groups={groups} />
@@ -656,7 +666,7 @@ function EventPage() {
         onOpenChange={setPrintOpen}
         eventId={eventId}
         eventName={event?.name ?? "evento"}
-        groups={groups}
+        groups={activeGroups}
         initialGroupIds={selectedGroupIds}
         isSuperAdmin={isSuperAdmin}
         onDone={() => {
@@ -675,7 +685,7 @@ function EventPage() {
           <AdminDispatchPanel
             eventId={eventId}
             eventName={event?.name ?? "evento"}
-            groups={groups.filter((group) => selected.has(group.id))}
+            groups={activeGroups.filter((group) => selected.has(group.id))}
           />
         </DialogContent>
       </Dialog>
