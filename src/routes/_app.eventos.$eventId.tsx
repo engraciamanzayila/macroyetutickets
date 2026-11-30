@@ -345,7 +345,7 @@ function EventPage() {
 
       <Tabs defaultValue="grupos">
         <div className="w-full max-w-full overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <TabsList className="w-max min-w-max flex-nowrap justify-start">
+        <TabsList className="h-auto min-h-11 w-max min-w-max flex-nowrap items-center justify-start gap-1 py-1.5">
           {(isAdmin || isPromoter) && <TabsTrigger value="dados">Dados do evento</TabsTrigger>}
           <TabsTrigger value="grupos">Grupos & geração</TabsTrigger>
           <TabsTrigger value="livre-transito">Livre-trânsito</TabsTrigger>
