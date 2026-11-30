@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { processArt } from "@/lib/art";
 import { parseCredentialFilename, type CredentialSize } from "@/lib/credential-filename";
 import { DEFAULT_LAYOUT, randomCode, renderTicket } from "@/lib/render";
+import { officialLogoDataUrl } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -234,6 +235,9 @@ export function CredentialingPanel({ eventId, eventName }: { eventId: string; ev
       }
       total = items.length;
       if (!total) throw new Error("Não há credenciais válidas para exportar.");
+      const logo = new Image();
+      logo.src = await officialLogoDataUrl("light");
+      await logo.decode();
       const artCache = new Map<string, ImageBitmap>();
       let pageSlot = 0, currentSize = "";
       try {
@@ -250,6 +254,15 @@ export function CredentialingPanel({ eventId, eventName }: { eventId: string; ev
             code: { ...DEFAULT_LAYOUT.code, x: batch.qr_layout?.code_x ?? 0.87, y: batch.qr_layout?.code_y ?? 0.85, size: batch.qr_layout?.code_size ?? DEFAULT_LAYOUT.code.size, color: batch.qr_layout?.code_color ?? DEFAULT_LAYOUT.code.color, show: batch.qr_layout?.code_show ?? true, bold: batch.qr_layout?.code_bold ?? true },
           };
           const canvas = await renderTicket(art, layout, credential.code);
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Não foi possível aplicar o logótipo oficial à credencial.");
+          const logoW = Math.round(canvas.width * 0.22);
+          const logoH = Math.round(logoW * (logo.height / logo.width));
+          const logoX = canvas.width - logoW - Math.round(canvas.width * 0.025);
+          const logoY = canvas.height - logoH - Math.round(canvas.height * 0.025);
+          ctx.fillStyle = "rgba(255,255,255,0.94)";
+          ctx.fillRect(logoX - 5, logoY - 4, logoW + 10, logoH + 8);
+          ctx.drawImage(logo, logoX, logoY, logoW, logoH);
           const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => b ? resolve(b) : reject(new Error("Falha ao gerar imagem.")), "image/png"));
           const filename = `${safe(batch.group_name)}_${String(credential.seq).padStart(4,"0")}_${credential.code}.png`;
           if (mode === "images") zip.file(filename, png);
