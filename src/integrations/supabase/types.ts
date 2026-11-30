@@ -579,6 +579,7 @@ export type Database = {
           art_height?: number | null
           art_path?: string | null
           art_width?: number | null
+          archived_at?: string | null
           created_at?: string
           event_id?: string
           for_sale?: boolean
