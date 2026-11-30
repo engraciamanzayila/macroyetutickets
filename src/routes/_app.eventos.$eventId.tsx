@@ -34,6 +34,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ContractPanel } from "@/components/event/ContractPanel";
 import { EventAssignmentPanel } from "@/components/event/EventAssignmentPanel";
 import { EventPublicationPanel } from "@/components/event/EventPublicationPanel";
+import { EventDetailsPanel } from "@/components/event/EventDetailsPanel";
 import { useAuth } from "@/lib/auth";
 import { APPROVAL_LABEL } from "@/lib/company";
 import { kz } from "@/lib/payments";
@@ -68,7 +69,7 @@ function Thumb({ path }: { path: string | null }) {
 
 function EventPage() {
   const { eventId } = Route.useParams();
-  const { isAdmin, isSuperAdmin } = useAuth();
+  const { isAdmin, isSuperAdmin, isPromoter, session } = useAuth();
   const qc = useQueryClient();
   const { data: event } = useQuery({
     queryKey: ["event", eventId],
@@ -343,6 +344,7 @@ function EventPage() {
 
       <Tabs defaultValue="grupos">
         <TabsList className="max-w-full overflow-x-auto justify-start">
+          {(isAdmin || isPromoter) && <TabsTrigger value="dados">Dados do evento</TabsTrigger>}
           <TabsTrigger value="grupos">Grupos & geração</TabsTrigger>
           <TabsTrigger value="livre-transito">Livre-trânsito</TabsTrigger>
           {groups.some((g) => g.ticket_type.toUpperCase().includes("MESA")) && (
@@ -364,6 +366,11 @@ function EventPage() {
           {isAdmin && <TabsTrigger value="publicacao">Publicação na loja</TabsTrigger>}
           {isAdmin && <TabsTrigger value="responsavel">Responsável</TabsTrigger>}
         </TabsList>
+        {(isAdmin || isPromoter) && event && (
+          <TabsContent value="dados" className="mt-6">
+            <EventDetailsPanel event={event} canEdit={isAdmin || (isPromoter && event.owner_id === session?.user.id)} />
+          </TabsContent>
+        )}
         <TabsContent value="livre-transito" className="mt-6">
           <FreeTransitPanel eventId={eventId} eventName={event?.name ?? "Evento"} eventCoverUrl={event?.cover_url ?? null} />
         </TabsContent>
