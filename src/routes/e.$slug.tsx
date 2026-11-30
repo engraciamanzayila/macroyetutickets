@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { CalendarDays, MapPin, Minus, Plus, ShoppingCart, Ticket } from "lucide-react";
+import { CalendarDays, MapPin, Minus, Plus, ShoppingCart, Ticket, Mail, Phone, MessageCircle, Globe, Instagram, Facebook, Music2 } from "lucide-react";
 import { toast } from "sonner";
 import { getStoreEvent } from "@/lib/store.functions";
 import { readCart, writeCart } from "@/lib/cart";
@@ -120,9 +120,48 @@ function EventShop() {
                 Ver localização ↗
               </a>
             )}
-            <p className="mt-7 whitespace-pre-wrap leading-relaxed text-muted-foreground">
-              {event.description}
-            </p>
+            {event.description && (
+              <p className="mt-7 whitespace-pre-wrap leading-relaxed text-muted-foreground">
+                {event.description}
+              </p>
+            )}
+            {(event.organizer_name || event.contact_email || event.contact_phone || event.whatsapp_phone || event.website_url || event.instagram_url || event.facebook_url || event.tiktok_url) && (
+              <section className="mt-8 rounded-2xl border p-5 space-y-4">
+                <div>
+                  <h2 className="text-lg font-semibold">Organização e contactos</h2>
+                  {event.organizer_name && <p className="mt-1 text-sm text-muted-foreground">{event.organizer_name}</p>}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {event.contact_email && (
+                    <a className="flex min-w-0 items-center gap-2 text-sm text-primary hover:underline" href={`mailto:${event.contact_email}`}>
+                      <Mail className="size-4 shrink-0" /><span className="break-all">{event.contact_email}</span>
+                    </a>
+                  )}
+                  {event.contact_phone && (
+                    <a className="flex items-center gap-2 text-sm text-primary hover:underline" href={`tel:${event.contact_phone.replace(/[^+\\d]/g, "")}`}>
+                      <Phone className="size-4 shrink-0" />{event.contact_phone}
+                    </a>
+                  )}
+                  {event.whatsapp_phone && (
+                    <a className="flex items-center gap-2 text-sm text-primary hover:underline" href={`https://wa.me/${event.whatsapp_phone.replace(/\\D/g, "")}`} target="_blank" rel="noreferrer">
+                      <MessageCircle className="size-4 shrink-0" />Contactar por WhatsApp
+                    </a>
+                  )}
+                  {event.website_url && (
+                    <a className="flex items-center gap-2 text-sm text-primary hover:underline" href={event.website_url} target="_blank" rel="noreferrer">
+                      <Globe className="size-4 shrink-0" />Website oficial
+                    </a>
+                  )}
+                </div>
+                {(event.instagram_url || event.facebook_url || event.tiktok_url) && (
+                  <div className="flex flex-wrap gap-4 border-t pt-3">
+                    {event.instagram_url && <a className="flex items-center gap-2 text-sm text-primary hover:underline" href={event.instagram_url} target="_blank" rel="noreferrer"><Instagram className="size-4" />Instagram</a>}
+                    {event.facebook_url && <a className="flex items-center gap-2 text-sm text-primary hover:underline" href={event.facebook_url} target="_blank" rel="noreferrer"><Facebook className="size-4" />Facebook</a>}
+                    {event.tiktok_url && <a className="flex items-center gap-2 text-sm text-primary hover:underline" href={event.tiktok_url} target="_blank" rel="noreferrer"><Music2 className="size-4" />TikTok</a>}
+                  </div>
+                )}
+              </section>
+            )}
           </section>
           <section className="min-w-0">
             <h2 className="text-2xl font-bold">Os seus ingressos</h2>
