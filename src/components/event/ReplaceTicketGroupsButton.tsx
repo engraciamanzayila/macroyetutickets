@@ -75,10 +75,12 @@ export function ReplaceTicketGroupsButton({
       }
     }
 
-    const { data: oldOrders, error: orderReadError } = orderIds.length
-      ? await supabase.from("orders").select("id,status").in("id", orderIds)
-      : { data: [], error: null };
-    if (orderReadError) return toast.error("Não foi possível ler o estado das encomendas: " + orderReadError.message);
+    let oldOrders: { id: string; status: string }[] = [];
+    if (orderIds.length) {
+      const { data, error } = await supabase.from("orders").select("id,status").in("id", orderIds);
+      if (error) return toast.error("Não foi possível ler o estado das encomendas: " + error.message);
+      oldOrders = data ?? [];
+    }
 
     const validTicketIds = (tickets ?? []).filter((ticket) => ticket.status === "valid").map((ticket) => ticket.id);
     const confirmText = [
@@ -154,10 +156,10 @@ export function ReplaceTicketGroupsButton({
           .eq("status", "valid")
           .select("id");
         if (error) throw error;
+        ticketsVoided = true;
         if ((voided ?? []).length !== validTicketIds.length) {
           throw new Error("O estado de alguns bilhetes mudou durante a substituição. Nenhuma alteração antiga será mantida.");
         }
-        ticketsVoided = true;
       }
 
       if (orderIds.length) {
@@ -167,8 +169,8 @@ export function ReplaceTicketGroupsButton({
           .in("id", orderIds)
           .select("id");
         if (error) throw error;
-        if ((cancelled ?? []).length !== orderIds.length) throw new Error("Não foi possível cancelar todas as encomendas antigas.");
         ordersCancelled = true;
+        if ((cancelled ?? []).length !== orderIds.length) throw new Error("Não foi possível cancelar todas as encomendas antigas.");
       }
 
       const { data: archived, error: archiveError } = await supabase
@@ -179,8 +181,8 @@ export function ReplaceTicketGroupsButton({
         .is("archived_at", null)
         .select("id");
       if (archiveError) throw archiveError;
-      if ((archived ?? []).length !== groups.length) throw new Error("Não foi possível arquivar os dois grupos antigos.");
       groupsArchived = true;
+      if ((archived ?? []).length !== groups.length) throw new Error("Não foi possível arquivar os dois grupos antigos.");
 
       toast.success(`Substituição concluída: 2 grupos novos, ${validTicketIds.length} bilhetes antigos anulados e ${orderIds.length} encomendas canceladas. Histórico preservado.`);
       await Promise.all([
@@ -201,7 +203,7 @@ export function ReplaceTicketGroupsButton({
         }
       }
       if (ordersCancelled) {
-        for (const order of oldOrders ?? []) {
+        for (const order of oldOrders) {
           await supabase.from("orders").update({ status: order.status }).eq("id", order.id);
         }
       }
