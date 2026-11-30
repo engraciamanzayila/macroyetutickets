@@ -190,6 +190,14 @@ export type Database = {
           approved_at: string | null
           approved_by: string | null
           category: string | null
+          organizer_name: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          whatsapp_phone: string | null
+          website_url: string | null
+          instagram_url: string | null
+          facebook_url: string | null
+          tiktok_url: string | null
           city: string | null
           commission_pct: number
           cover_url: string | null
@@ -218,6 +226,14 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           category?: string | null
+          organizer_name?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          whatsapp_phone?: string | null
+          website_url?: string | null
+          instagram_url?: string | null
+          facebook_url?: string | null
+          tiktok_url?: string | null
           city?: string | null
           commission_pct?: number
           cover_url?: string | null
