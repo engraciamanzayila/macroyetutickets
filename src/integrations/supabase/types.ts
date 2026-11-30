@@ -219,6 +219,9 @@ export type Database = {
           ticket_email_cc: string | null
           ticket_email_extra_cc: string[]
           venue: string | null
+          venue_latitude: number | null
+          venue_longitude: number | null
+          venue_place_id: string | null
         }
         Insert: {
           approval_note?: string | null
@@ -255,6 +258,9 @@ export type Database = {
           ticket_email_cc?: string | null
           ticket_email_extra_cc?: string[]
           venue?: string | null
+          venue_latitude?: number | null
+          venue_longitude?: number | null
+          venue_place_id?: string | null
         }
         Update: {
           approval_note?: string | null
@@ -290,6 +296,9 @@ export type Database = {
           ticket_email_cc?: string | null
           ticket_email_extra_cc?: string[]
           venue?: string | null
+          venue_latitude?: number | null
+          venue_longitude?: number | null
+          venue_place_id?: string | null
         }
         Relationships: []
       }
