@@ -31,18 +31,34 @@ function Events() {
     queryKey: ["events"],
     queryFn: async () => {
       const [{ data, error }, { data: activeGroups, error: groupsError }] = await Promise.all([
-        supabase.from("events").select("*, tickets(count)").order("created_at", { ascending: false }),
-        supabase.from("ticket_groups").select("event_id").is("archived_at", null),
+        supabase.from("events").select("*").order("created_at", { ascending: false }),
+        supabase.from("ticket_groups").select("id, event_id").is("archived_at", null),
       ]);
       if (error) throw error;
       if (groupsError) throw groupsError;
-      const groupCounts = (activeGroups ?? []).reduce<Record<string, number>>((counts, group) => {
-        counts[group.event_id] = (counts[group.event_id] ?? 0) + 1;
-        return counts;
-      }, {});
+
+      const groupCounts: Record<string, number> = {};
+      const activeGroupIds = (activeGroups ?? []).map((group) => group.id);
+      for (const group of activeGroups ?? []) {
+        groupCounts[group.event_id] = (groupCounts[group.event_id] ?? 0) + 1;
+      }
+
+      const ticketCounts: Record<string, number> = {};
+      if (activeGroupIds.length > 0) {
+        const { data: activeTickets, error: ticketsError } = await supabase
+          .from("tickets")
+          .select("event_id")
+          .in("group_id", activeGroupIds);
+        if (ticketsError) throw ticketsError;
+        for (const ticket of activeTickets ?? []) {
+          ticketCounts[ticket.event_id] = (ticketCounts[ticket.event_id] ?? 0) + 1;
+        }
+      }
+
       return (data ?? []).map((event) => ({
         ...event,
         ticket_groups: [{ count: groupCounts[event.id] ?? 0 }],
+        tickets: [{ count: ticketCounts[event.id] ?? 0 }],
       }));
     },
   });
