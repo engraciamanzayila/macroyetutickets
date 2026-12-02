@@ -27,12 +27,13 @@ export type Database = {
           group_name: string
           height_mm: number
           id: string
-          qr_layout: Json
+          qr_layout: NonNullable<Json>
           quantity: number
           size_code: string
           source_filename: string
           width_mm: number
         }
+        ComputedFields: never
         Insert: {
           art_height: number
           art_path: string
@@ -45,7 +46,7 @@ export type Database = {
           group_name: string
           height_mm?: number
           id?: string
-          qr_layout?: Json
+          qr_layout?: NonNullable<Json>
           quantity: number
           size_code?: string
           source_filename: string
@@ -63,7 +64,7 @@ export type Database = {
           group_name?: string
           height_mm?: number
           id?: string
-          qr_layout?: Json
+          qr_layout?: NonNullable<Json>
           quantity?: number
           size_code?: string
           source_filename?: string
@@ -91,6 +92,7 @@ export type Database = {
           used_at: string | null
           used_by: string | null
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           code: string
@@ -137,7 +139,7 @@ export type Database = {
           admin_signed_name: string | null
           commission_pct: number
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           event_id: string
           exclusive: boolean
           id: string
@@ -145,13 +147,14 @@ export type Database = {
           signed_at: string
           signed_name: string
         }
+        ComputedFields: never
         Insert: {
           admin_signed_at?: string | null
           admin_signed_by?: string | null
           admin_signed_name?: string | null
           commission_pct: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           event_id: string
           exclusive?: boolean
           id?: string
@@ -165,7 +168,7 @@ export type Database = {
           admin_signed_name?: string | null
           commission_pct?: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           event_id?: string
           exclusive?: boolean
           id?: string
@@ -183,6 +186,125 @@ export type Database = {
           },
         ]
       }
+      event_free_transit_passes: {
+        Row: {
+          checked_in_at: string | null
+          checked_in_by: string | null
+          created_at: string
+          event_id: string
+          id: string
+          qr_token: string
+          reference_code: string
+          status: string
+          vehicle_plate: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          created_at?: string
+          event_id: string
+          id?: string
+          qr_token?: string
+          reference_code: string
+          status?: string
+          vehicle_plate?: string | null
+        }
+        Update: {
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          qr_token?: string
+          reference_code?: string
+          status?: string
+          vehicle_plate?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_free_transit_passes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_table_cards: {
+        Row: {
+          capacity: number | null
+          card_number: number
+          card_type: string
+          created_at: string
+          event_id: string
+          group_id: string
+          holder_name: string | null
+          id: string
+          physical_identifier_number: number | null
+          physical_identifier_type: string | null
+          qr_token: string
+          source_ticket_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          capacity?: number | null
+          card_number: number
+          card_type: string
+          created_at?: string
+          event_id: string
+          group_id: string
+          holder_name?: string | null
+          id?: string
+          physical_identifier_number?: number | null
+          physical_identifier_type?: string | null
+          qr_token?: string
+          source_ticket_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number | null
+          card_number?: number
+          card_type?: string
+          created_at?: string
+          event_id?: string
+          group_id?: string
+          holder_name?: string | null
+          id?: string
+          physical_identifier_number?: number | null
+          physical_identifier_type?: string | null
+          qr_token?: string
+          source_ticket_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_table_cards_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_table_cards_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_table_cards_source_ticket_id_fkey"
+            columns: ["source_ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           approval_note: string | null
@@ -190,14 +312,6 @@ export type Database = {
           approved_at: string | null
           approved_by: string | null
           category: string | null
-          organizer_name: string | null
-          contact_email: string | null
-          contact_phone: string | null
-          whatsapp_phone: string | null
-          website_url: string | null
-          instagram_url: string | null
-          facebook_url: string | null
-          tiktok_url: string | null
           city: string | null
           commission_pct: number
           cover_url: string | null
@@ -209,34 +323,21 @@ export type Database = {
           id: string
           name: string
           owner_id: string | null
-          promoter_assigned_at: string | null
-          promoter_assigned_by: string | null
           payment_info: string | null
           published: boolean
-          registration_fields: Json
           sheet_id: string | null
           slug: string | null
           ticket_email_cc: string | null
           ticket_email_extra_cc: string[]
           venue: string | null
-          venue_latitude: number | null
-          venue_longitude: number | null
-          venue_place_id: string | null
         }
+        ComputedFields: never
         Insert: {
           approval_note?: string | null
           approval_status?: string
           approved_at?: string | null
           approved_by?: string | null
           category?: string | null
-          organizer_name?: string | null
-          contact_email?: string | null
-          contact_phone?: string | null
-          whatsapp_phone?: string | null
-          website_url?: string | null
-          instagram_url?: string | null
-          facebook_url?: string | null
-          tiktok_url?: string | null
           city?: string | null
           commission_pct?: number
           cover_url?: string | null
@@ -248,19 +349,13 @@ export type Database = {
           id?: string
           name: string
           owner_id?: string | null
-          promoter_assigned_at?: string | null
-          promoter_assigned_by?: string | null
           payment_info?: string | null
           published?: boolean
-          registration_fields?: Json
           sheet_id?: string | null
           slug?: string | null
           ticket_email_cc?: string | null
           ticket_email_extra_cc?: string[]
           venue?: string | null
-          venue_latitude?: number | null
-          venue_longitude?: number | null
-          venue_place_id?: string | null
         }
         Update: {
           approval_note?: string | null
@@ -268,14 +363,6 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           category?: string | null
-          organizer_name?: string | null
-          contact_email?: string | null
-          contact_phone?: string | null
-          whatsapp_phone?: string | null
-          website_url?: string | null
-          instagram_url?: string | null
-          facebook_url?: string | null
-          tiktok_url?: string | null
           city?: string | null
           commission_pct?: number
           cover_url?: string | null
@@ -287,8 +374,6 @@ export type Database = {
           id?: string
           name?: string
           owner_id?: string | null
-          promoter_assigned_at?: string | null
-          promoter_assigned_by?: string | null
           payment_info?: string | null
           published?: boolean
           sheet_id?: string | null
@@ -296,9 +381,6 @@ export type Database = {
           ticket_email_cc?: string | null
           ticket_email_extra_cc?: string[]
           venue?: string | null
-          venue_latitude?: number | null
-          venue_longitude?: number | null
-          venue_place_id?: string | null
         }
         Relationships: []
       }
@@ -317,6 +399,7 @@ export type Database = {
           partner_name: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           contact?: string | null
@@ -370,6 +453,7 @@ export type Database = {
           quantity: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           id?: string
@@ -406,7 +490,6 @@ export type Database = {
           access_token: string
           buyer_email: string | null
           buyer_name: string
-          buyer_institution: string | null
           buyer_phone: string
           buyer_user_id: string | null
           created_at: string
@@ -420,11 +503,11 @@ export type Database = {
           status: string
           total: number
         }
+        ComputedFields: never
         Insert: {
           access_token?: string
           buyer_email?: string | null
           buyer_name: string
-          buyer_institution?: string | null
           buyer_phone: string
           buyer_user_id?: string | null
           created_at?: string
@@ -442,7 +525,6 @@ export type Database = {
           access_token?: string
           buyer_email?: string | null
           buyer_name?: string
-          buyer_institution?: string | null
           buyer_phone?: string
           buyer_user_id?: string | null
           created_at?: string
@@ -479,6 +561,7 @@ export type Database = {
           ticket_count: number
           ticket_ids: string[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -523,6 +606,7 @@ export type Database = {
           phone: string | null
           wants_promoter: boolean
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string
@@ -548,7 +632,6 @@ export type Database = {
           art_height: number | null
           art_path: string | null
           art_width: number | null
-          archived_at: string | null
           created_at: string
           event_id: string
           for_sale: boolean
@@ -561,14 +644,13 @@ export type Database = {
           recipient: string | null
           source_filename: string | null
           ticket_type: string
-          valid_on: string | null
           width_cm: number | null
         }
+        ComputedFields: never
         Insert: {
           art_height?: number | null
           art_path?: string | null
           art_width?: number | null
-          archived_at?: string | null
           created_at?: string
           event_id: string
           for_sale?: boolean
@@ -581,14 +663,12 @@ export type Database = {
           recipient?: string | null
           source_filename?: string | null
           ticket_type?: string
-          valid_on?: string | null
           width_cm?: number | null
         }
         Update: {
           art_height?: number | null
           art_path?: string | null
           art_width?: number | null
-          archived_at?: string | null
           created_at?: string
           event_id?: string
           for_sale?: boolean
@@ -639,6 +719,7 @@ export type Database = {
           used_at: string | null
           used_by: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -719,6 +800,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -741,6 +823,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           ciphertext: string
           created_at?: string
@@ -782,6 +865,10 @@ export type Database = {
         Args: { p_code: string; p_event: string }
         Returns: Json
       }
+      check_in_free_transit: {
+        Args: { p_plate: string; p_token: string }
+        Returns: Json
+      }
       claim_ticket_email_delivery: {
         Args: { p_event: string; p_ticket_ids: string[] }
         Returns: boolean
@@ -793,26 +880,13 @@ export type Database = {
           p_email: string
           p_event: string
           p_items: Json
-          p_institution: string
           p_method: string
           p_name: string
           p_phone: string
         }
         Returns: Json
       }
-      create_cart_orders: {
-        Args: {
-          p_delivery: string
-          p_email: string
-          p_items: Json
-          p_institution: string
-          p_method: string
-          p_name: string
-          p_phone: string
-        }
-        Returns: Json
-      }
-      expire_stale_orders: { Args: never; Returns: number }
+      expire_stale_orders: { Args: Record<PropertyKey, never>; Returns: number }
       get_order: { Args: { p_token: string }; Returns: Json }
       group_available: { Args: { _group: string }; Returns: number }
       has_role: {
@@ -828,7 +902,6 @@ export type Database = {
         Args: { p_event: string; p_ticket_ids: string[] }
         Returns: number
       }
-      assign_event_promoter: { Args: { p_event: string; p_promoter: string }; Returns: undefined }
       review_event: {
         Args: { p_approve: boolean; p_event: string; p_note: string }
         Returns: undefined
@@ -847,7 +920,7 @@ export type Database = {
         Returns: undefined
       }
       ticket_overview: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           digital_sent: number
           event_date: string
@@ -864,6 +937,7 @@ export type Database = {
           voided: number
         }[]
       }
+      verify_table_card: { Args: { p_token: string }; Returns: Json }
     }
     Enums: {
       app_role:
