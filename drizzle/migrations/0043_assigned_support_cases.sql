@@ -310,19 +310,9 @@ USING (
   )
 );
 
-CREATE POLICY "promoter support read assigned applications"
-ON public.promoter_applications
-FOR SELECT TO authenticated
-USING (
-  EXISTS (
-    SELECT 1 FROM public.support_cases sc
-    WHERE sc.application_id = promoter_applications.id
-      AND sc.case_type = 'promoter_application'
-      AND sc.assigned_to = (SELECT auth.uid())
-      AND sc.assigned_role = 'promoter_support'::public.app_role
-      AND public.has_role(auth.uid(), 'promoter_support'::public.app_role)
-  )
-);
+-- Promoter support intentionally has no SELECT access to full application rows,
+-- which contain identity and banking documents. Case context and communication
+-- remain available through support_cases and support_case_messages.
 
 DROP POLICY IF EXISTS "promoter messages participants read" ON public.promoter_messages;
 DROP POLICY IF EXISTS "promoter messages owner or admin send" ON public.promoter_messages;
