@@ -94,9 +94,7 @@ function Team() {
     const del = await supabase.from("user_roles").delete().eq("user_id", uid).select();
     if (del.error) return toast.error(del.error.message);
     if (role) {
-      const rolesToInsert = role === "operations_support"
-        ? ["consumer_support", "promoter_support"]
-        : [role];
+      const rolesToInsert = [role];
       const { error } = await supabase.from("user_roles").insert(
         rolesToInsert.map((assignedRole) => ({ user_id: uid, role: assignedRole as "consumer_support" | "promoter_support" | "admin" | "promoter" | "staff" }))
       );
@@ -172,7 +170,8 @@ function Team() {
         {data.map((p) => {
           const current: Role | null = p.roles.includes("admin") ? "admin"
             : p.roles.includes("promoter") ? "promoter"
-            : p.roles.includes("consumer_support") || p.roles.includes("promoter_support") ? "operations_support"
+            : p.roles.includes("consumer_support") ? "consumer_support"
+            : p.roles.includes("promoter_support") ? "promoter_support"
             : p.roles.includes("staff") ? "staff"
             : null;
           const lockedRow = p.id === session?.user.id || current === "admin";
