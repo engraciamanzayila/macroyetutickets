@@ -180,21 +180,22 @@ BEGIN
     END IF;
   END IF;
 
-  IF TG_OP = 'UPDATE'
-    AND NOT public.has_role(auth.uid(), 'admin'::public.app_role)
-    AND (
-      NEW.case_type IS DISTINCT FROM OLD.case_type
-      OR NEW.customer_user_id IS DISTINCT FROM OLD.customer_user_id
-      OR NEW.promoter_user_id IS DISTINCT FROM OLD.promoter_user_id
-      OR NEW.order_id IS DISTINCT FROM OLD.order_id
-      OR NEW.application_id IS DISTINCT FROM OLD.application_id
-      OR NEW.assigned_to IS DISTINCT FROM OLD.assigned_to
-      OR NEW.assigned_role IS DISTINCT FROM OLD.assigned_role
-      OR NEW.created_by IS DISTINCT FROM OLD.created_by
-      OR NEW.priority IS DISTINCT FROM OLD.priority
-    )
-  THEN
-    RAISE EXCEPTION 'A equipa de apoio não pode alterar a atribuição, o titular ou a prioridade do atendimento.';
+  IF TG_OP = 'UPDATE' THEN
+    IF NOT public.has_role(auth.uid(), 'admin'::public.app_role)
+      AND (
+        NEW.case_type IS DISTINCT FROM OLD.case_type
+        OR NEW.customer_user_id IS DISTINCT FROM OLD.customer_user_id
+        OR NEW.promoter_user_id IS DISTINCT FROM OLD.promoter_user_id
+        OR NEW.order_id IS DISTINCT FROM OLD.order_id
+        OR NEW.application_id IS DISTINCT FROM OLD.application_id
+        OR NEW.assigned_to IS DISTINCT FROM OLD.assigned_to
+        OR NEW.assigned_role IS DISTINCT FROM OLD.assigned_role
+        OR NEW.created_by IS DISTINCT FROM OLD.created_by
+        OR NEW.priority IS DISTINCT FROM OLD.priority
+      )
+    THEN
+      RAISE EXCEPTION 'A equipa de apoio não pode alterar a atribuição, o titular ou a prioridade do atendimento.';
+    END IF;
   END IF;
 
   RETURN NEW;
