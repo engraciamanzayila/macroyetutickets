@@ -14,10 +14,11 @@ export const Route = createFileRoute("/_app")({
   component: AppLayout,
 });
 
-type PanelPath = "/visao-geral" | "/eventos" | "/editor" | "/encomendas" | "/portaria" | "/livre-transito" | "/equipa" | "/identidade" | "/zoho" | "/bases-dados";
+type PanelPath = "/painel-admin" | "/painel-promotor" | "/visao-geral" | "/eventos" | "/editor" | "/encomendas" | "/portaria" | "/livre-transito" | "/equipa" | "/identidade" | "/zoho" | "/bases-dados";
 
 const PANEL_NAV: Record<Role, { to: PanelPath; label: string; icon: typeof LayoutGrid }[]> = {
   admin: [
+    { to: "/painel-admin", label: "Painel", icon: LayoutGrid },
     { to: "/visao-geral", label: "Visão geral", icon: LayoutGrid },
     { to: "/eventos", label: "Eventos", icon: CalendarDays },
     { to: "/encomendas", label: "Vendas", icon: Receipt },
@@ -27,6 +28,7 @@ const PANEL_NAV: Record<Role, { to: PanelPath; label: string; icon: typeof Layou
     { to: "/bases-dados", label: "Bases de dados", icon: Database },
   ],
   promoter: [
+    { to: "/painel-promotor", label: "Meu painel", icon: LayoutGrid },
     { to: "/visao-geral", label: "Visão geral", icon: LayoutGrid },
     { to: "/eventos", label: "Os meus eventos", icon: CalendarDays },
     { to: "/editor", label: "Editor", icon: Palette },

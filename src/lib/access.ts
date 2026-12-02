@@ -27,6 +27,8 @@ export function getPrimaryRole(roles: Role[]): Role | null {
 
 /** Áreas internas explicitamente autorizadas por painel. Áreas desconhecidas são negadas. */
 export const AREA_ROLES: Record<string, Role[]> = {
+  "painel-admin": ["admin"],
+  "painel-promotor": ["promoter"],
   "visao-geral": ["admin", "promoter", "operations_support"],
   eventos: ["admin", "promoter", "operations_support"],
   editor: ["promoter"],
