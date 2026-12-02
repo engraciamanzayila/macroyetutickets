@@ -25,6 +25,17 @@ BEGIN
   ) > 1 THEN
     RAISE EXCEPTION 'Foram encontradas várias contas de administrador. A migration foi interrompida para evitar alterações automáticas.';
   END IF;
+
+  IF (
+    SELECT count(*)
+    FROM public.user_roles r
+    JOIN auth.users u ON u.id = r.user_id
+    WHERE r.role = 'admin'::public.app_role
+      AND lower(coalesce(u.email, '')) = 'macroyetu@gmail.com'
+      AND u.email_confirmed_at IS NOT NULL
+  ) <> 1 THEN
+    RAISE EXCEPTION 'A conta verificada macroyetu@gmail.com precisa ter exactamente uma função de Administrador Máximo antes desta migration. Nenhuma alteração foi aplicada.';
+  END IF;
 END;
 $migration$;
 
