@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { canOpen } from "@/lib/access";
 
 describe("workspace access", () => {
+  it("administrator and promoter dashboards are strictly separated", () => {
+    expect(canOpen("/painel-admin", ["admin"])).toBe(true);
+    expect(canOpen("/painel-admin", ["promoter"])).toBe(false);
+    expect(canOpen("/painel-promotor", ["promoter"])).toBe(true);
+    expect(canOpen("/painel-promotor", ["admin"])).toBe(false);
+  });
   it("promoters cannot open the admin team page", () => {
     expect(canOpen("/equipa", ["promoter"])).toBe(false);
   });
