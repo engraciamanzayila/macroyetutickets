@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS public.support_cases (
   ),
   CONSTRAINT support_cases_subject_check CHECK (
     (case_type = 'customer_order'
-      AND customer_user_id IS NOT NULL AND order_id IS NOT NULL
+      AND order_id IS NOT NULL
       AND promoter_user_id IS NULL AND application_id IS NULL)
     OR
     (case_type = 'promoter_application'
