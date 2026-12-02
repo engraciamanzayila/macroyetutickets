@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { COMMISSION_EXCLUSIVE, COMMISSION_STANDARD } from "@/lib/company";
 import { toast } from "sonner";
+import { SelfServiceCasePanel } from "@/components/support/SelfServiceCasePanel";
 
 export const Route = createFileRoute("/promotores")({
   head: () => ({ meta: [
@@ -205,6 +206,7 @@ function Promoters() {
           <div className="flex items-start gap-2"><Checkbox checked={accept} onCheckedChange={v=>setAccept(!!v)}/><span className="text-sm">Declaro que os dados e documentos fornecidos são verdadeiros e autorizo a sua análise pela MY Tickets para efeitos de candidatura.</span></div><div className="space-y-1"><Label>Assinatura do promotor (nome completo)</Label><Input required value={signature} onChange={e=>setSignature(e.target.value)} placeholder="Nome igual ao documento de identificação"/></div><p className="text-xs text-muted-foreground">A assinatura e a aprovação ficam registadas com data e hora. A validade jurídica da assinatura electrónica deve respeitar os requisitos legais aplicáveis em Angola.</p><Button type="submit" disabled={busy}>{busy?"A enviar candidatura…":session?"Enviar candidatura e assinar":"Criar conta de promotor e enviar candidatura"}</Button>{application&&<Button type="button" variant="outline" onClick={signAgain}>Actualizar assinatura</Button>}</div>
       </form>
     </section>}
+    {session && application && <SelfServiceCasePanel caseType="promoter_application" referenceId={application.id} />}
     {session && application && <section className="rounded-2xl border bg-card p-6 space-y-5">
       {application.status === "approved" && <div className="space-y-3">
         <div><h2 className="text-xl font-bold">Carteira do promotor</h2><p className="text-sm text-muted-foreground">Resumo das vendas pagas e da comissão calculada por evento.</p></div>
