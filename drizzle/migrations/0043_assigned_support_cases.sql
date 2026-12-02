@@ -154,11 +154,36 @@ RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = public
 AS $function$
+DECLARE
+  linked_user_id uuid;
 BEGIN
   NEW.updated_at := now();
 
-  IF NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
-    IF NEW.case_type IS DISTINCT FROM OLD.case_type
+  IF NEW.assigned_to IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.user_roles ur
+    WHERE ur.user_id = NEW.assigned_to AND ur.role = NEW.assigned_role
+  ) THEN
+    RAISE EXCEPTION 'O atendimento só pode ser atribuído a uma pessoa que tenha a função de apoio correspondente.';
+  END IF;
+
+  IF NEW.case_type = 'customer_order' THEN
+    SELECT o.buyer_user_id INTO linked_user_id
+    FROM public.orders o WHERE o.id = NEW.order_id;
+    IF NOT FOUND OR linked_user_id IS DISTINCT FROM NEW.customer_user_id THEN
+      RAISE EXCEPTION 'A encomenda indicada não pertence ao cliente associado ao atendimento.';
+    END IF;
+  ELSIF NEW.case_type = 'promoter_application' THEN
+    SELECT a.user_id INTO linked_user_id
+    FROM public.promoter_applications a WHERE a.id = NEW.application_id;
+    IF NOT FOUND OR linked_user_id IS DISTINCT FROM NEW.promoter_user_id THEN
+      RAISE EXCEPTION 'A candidatura indicada não pertence ao promotor associado ao atendimento.';
+    END IF;
+  END IF;
+
+  IF TG_OP = 'UPDATE'
+    AND NOT public.has_role(auth.uid(), 'admin'::public.app_role)
+    AND (
+      NEW.case_type IS DISTINCT FROM OLD.case_type
       OR NEW.customer_user_id IS DISTINCT FROM OLD.customer_user_id
       OR NEW.promoter_user_id IS DISTINCT FROM OLD.promoter_user_id
       OR NEW.order_id IS DISTINCT FROM OLD.order_id
@@ -167,9 +192,9 @@ BEGIN
       OR NEW.assigned_role IS DISTINCT FROM OLD.assigned_role
       OR NEW.created_by IS DISTINCT FROM OLD.created_by
       OR NEW.priority IS DISTINCT FROM OLD.priority
-    THEN
-      RAISE EXCEPTION 'A equipa de apoio não pode alterar a atribuição, o titular ou a prioridade do atendimento.';
-    END IF;
+    )
+  THEN
+    RAISE EXCEPTION 'A equipa de apoio não pode alterar a atribuição, o titular ou a prioridade do atendimento.';
   END IF;
 
   RETURN NEW;
@@ -180,7 +205,7 @@ REVOKE ALL ON FUNCTION public.guard_support_case_update() FROM PUBLIC, anon, aut
 
 DROP TRIGGER IF EXISTS guard_support_case_update ON public.support_cases;
 CREATE TRIGGER guard_support_case_update
-BEFORE UPDATE ON public.support_cases
+BEFORE INSERT OR UPDATE ON public.support_cases
 FOR EACH ROW EXECUTE FUNCTION public.guard_support_case_update();
 
 CREATE POLICY "support case messages participants read"
