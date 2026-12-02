@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tansta
 import { canOpen, getPrimaryRole, ROLE_LABEL } from "@/lib/access";
 import type { Role } from "@/lib/access";
 import { useEffect } from "react";
-import { CalendarDays, Database, LayoutGrid, LogOut, Mail, Palette, Receipt, ScanLine, Store, Users } from "lucide-react";
+import { CalendarDays, Database, LayoutGrid, LogOut, Mail, Palette, Receipt, ScanLine, Store, Users, Headset } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_app")({
   component: AppLayout,
 });
 
-type PanelPath = "/visao-geral" | "/eventos" | "/editor" | "/encomendas" | "/portaria" | "/livre-transito" | "/equipa" | "/identidade" | "/zoho" | "/bases-dados";
+type PanelPath = "/visao-geral" | "/eventos" | "/editor" | "/encomendas" | "/apoio" | "/portaria" | "/livre-transito" | "/equipa" | "/identidade" | "/zoho" | "/bases-dados";
 
 const PANEL_NAV: Record<Role, { to: PanelPath; label: string; icon: typeof LayoutGrid }[]> = {
   admin: [
@@ -22,6 +22,7 @@ const PANEL_NAV: Record<Role, { to: PanelPath; label: string; icon: typeof Layou
     { to: "/eventos", label: "Eventos", icon: CalendarDays },
     { to: "/encomendas", label: "Vendas", icon: Receipt },
     { to: "/equipa", label: "Equipa", icon: Users },
+    { to: "/apoio", label: "Centro de apoio", icon: Headset },
     { to: "/identidade", label: "Identidade", icon: Palette },
     { to: "/zoho", label: "E-mail Zoho", icon: Mail },
     { to: "/bases-dados", label: "Bases de dados", icon: Database },
@@ -39,10 +40,10 @@ const PANEL_NAV: Record<Role, { to: PanelPath; label: string; icon: typeof Layou
     { to: "/livre-transito", label: "Livre-trânsito", icon: ScanLine },
   ],
   consumer_support: [
-    { to: "/encomendas", label: "Apoio ao cliente", icon: Receipt },
+    { to: "/apoio", label: "Apoio ao cliente", icon: Headset },
   ],
   promoter_support: [
-    { to: "/eventos", label: "Apoio ao promotor", icon: CalendarDays },
+    { to: "/apoio", label: "Apoio ao promotor", icon: Headset },
   ],
 };
 
