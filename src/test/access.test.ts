@@ -10,19 +10,22 @@ describe("workspace access", () => {
     expect(canOpen("/encomendas", ["staff"])).toBe(false);
     expect(canOpen("/eventos", ["staff"])).toBe(false);
   });
-  it("customer support sees orders only", () => {
-    expect(canOpen("/encomendas", ["consumer_support"])).toBe(true);
+  it("customer support is restricted to its assigned support desk", () => {
+    expect(canOpen("/apoio", ["consumer_support"])).toBe(true);
+    expect(canOpen("/encomendas", ["consumer_support"])).toBe(false);
     expect(canOpen("/eventos/abc", ["consumer_support"])).toBe(false);
     expect(canOpen("/equipa", ["consumer_support"])).toBe(false);
   });
-  it("promoter support sees event assistance only", () => {
-    expect(canOpen("/eventos/abc", ["promoter_support"])).toBe(true);
+  it("promoter support is restricted to its assigned support desk", () => {
+    expect(canOpen("/apoio", ["promoter_support"])).toBe(true);
+    expect(canOpen("/eventos/abc", ["promoter_support"])).toBe(false);
     expect(canOpen("/encomendas", ["promoter_support"])).toBe(false);
     expect(canOpen("/equipa", ["promoter_support"])).toBe(false);
   });
   it("does not merge customer and promoter support into one role", () => {
+    expect(canOpen("/apoio", ["consumer_support", "promoter_support"])).toBe(true);
     expect(canOpen("/eventos/abc", ["consumer_support", "promoter_support"])).toBe(false);
-    expect(canOpen("/encomendas", ["consumer_support", "promoter_support"])).toBe(true);
+    expect(canOpen("/encomendas", ["consumer_support", "promoter_support"])).toBe(false);
   });
   it("admins open everything", () => {
     expect(canOpen("/zoho", ["admin"])).toBe(true);
