@@ -48,8 +48,11 @@ BEGIN
          AND length(trim(coalesce(a.promoter_signed_name, ''))) >= 3
          AND a.admin_signed_at IS NOT NULL
          AND length(trim(coalesce(a.admin_signed_name, ''))) >= 3
-         AND jsonb_typeof(coalesce(a.document_paths, '[]'::jsonb)) = 'array'
-         AND jsonb_array_length(coalesce(a.document_paths, '[]'::jsonb)) >= 2
+         AND CASE
+           WHEN jsonb_typeof(coalesce(a.document_paths, '[]'::jsonb)) = 'array'
+           THEN jsonb_array_length(coalesce(a.document_paths, '[]'::jsonb)) >= 2
+           ELSE false
+         END
      ) THEN
     RAISE EXCEPTION 'A função de promotor só pode ser activada após aprovação da candidatura, entrega dos documentos e assinatura do contrato pelas duas partes.';
   END IF;
