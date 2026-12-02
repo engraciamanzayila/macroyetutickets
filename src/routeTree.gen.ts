@@ -20,16 +20,17 @@ import { Route as AppEncomendasRouteImport } from './routes/_app.encomendas'
 import { Route as AppEquipaRouteImport } from './routes/_app.equipa'
 import { Route as AppIdentidadeRouteImport } from './routes/_app.identidade'
 import { Route as AppPortariaRouteImport } from './routes/_app.portaria'
-import { Route as AppLivreTransitoTokenRouteImport } from './routes/_app.livre-transito.$token'
 import { Route as AppVisaoGeralRouteImport } from './routes/_app.visao-geral'
 import { Route as AppZohoRouteImport } from './routes/_app.zoho'
 import { Route as ESlugRouteImport } from './routes/e.$slug'
 import { Route as EncomendaTokenRouteImport } from './routes/encomenda.$token'
 import { Route as ITokensRouteImport } from './routes/i.$tokens'
 import { Route as PTokenRouteImport } from './routes/p.$token'
+import { Route as ValidarMesaCodeRouteImport } from './routes/validar-mesa.$code'
 import { Route as AppEditorGroupIdRouteImport } from './routes/_app.editor.$groupId'
 import { Route as AppEventosIndexRouteImport } from './routes/_app.eventos.index'
 import { Route as AppEventosEventIdRouteImport } from './routes/_app.eventos.$eventId'
+import { Route as AppLivreTransitoTokenRouteImport } from './routes/_app.livre-transito.$token'
 import { Route as ApiPublicCronExpireOrdersRouteImport } from './routes/api/public/cron/expire-orders'
 
 const IndexRoute = IndexRouteImport.update({
@@ -86,11 +87,6 @@ const AppPortariaRoute = AppPortariaRouteImport.update({
   path: '/portaria',
   getParentRoute: () => AppRoute,
 } as any)
-const AppLivreTransitoTokenRoute = AppLivreTransitoTokenRouteImport.update({
-  id: '/livre-transito/$token',
-  path: '/livre-transito/$token',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppVisaoGeralRoute = AppVisaoGeralRouteImport.update({
   id: '/visao-geral',
   path: '/visao-geral',
@@ -121,6 +117,11 @@ const PTokenRoute = PTokenRouteImport.update({
   path: '/p/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ValidarMesaCodeRoute = ValidarMesaCodeRouteImport.update({
+  id: '/validar-mesa/$code',
+  path: '/validar-mesa/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppEditorGroupIdRoute = AppEditorGroupIdRouteImport.update({
   id: '/editor/$groupId',
   path: '/editor/$groupId',
@@ -134,6 +135,11 @@ const AppEventosIndexRoute = AppEventosIndexRouteImport.update({
 const AppEventosEventIdRoute = AppEventosEventIdRouteImport.update({
   id: '/eventos/$eventId',
   path: '/eventos/$eventId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLivreTransitoTokenRoute = AppLivreTransitoTokenRouteImport.update({
+  id: '/livre-transito/$token',
+  path: '/livre-transito/$token',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiPublicCronExpireOrdersRoute =
@@ -154,15 +160,16 @@ export interface FileRoutesByFullPath {
   '/equipa': typeof AppEquipaRoute
   '/identidade': typeof AppIdentidadeRoute
   '/portaria': typeof AppPortariaRoute
-  '/livre-transito/$token': typeof AppLivreTransitoTokenRoute
   '/visao-geral': typeof AppVisaoGeralRoute
   '/zoho': typeof AppZohoRoute
   '/e/$slug': typeof ESlugRoute
   '/encomenda/$token': typeof EncomendaTokenRoute
   '/i/$tokens': typeof ITokensRoute
   '/p/$token': typeof PTokenRoute
+  '/validar-mesa/$code': typeof ValidarMesaCodeRoute
   '/editor/$groupId': typeof AppEditorGroupIdRoute
   '/eventos/$eventId': typeof AppEventosEventIdRoute
+  '/livre-transito/$token': typeof AppLivreTransitoTokenRoute
   '/eventos/': typeof AppEventosIndexRoute
   '/api/public/cron/expire-orders': typeof ApiPublicCronExpireOrdersRoute
 }
@@ -183,8 +190,10 @@ export interface FileRoutesByTo {
   '/encomenda/$token': typeof EncomendaTokenRoute
   '/i/$tokens': typeof ITokensRoute
   '/p/$token': typeof PTokenRoute
+  '/validar-mesa/$code': typeof ValidarMesaCodeRoute
   '/editor/$groupId': typeof AppEditorGroupIdRoute
   '/eventos/$eventId': typeof AppEventosEventIdRoute
+  '/livre-transito/$token': typeof AppLivreTransitoTokenRoute
   '/eventos': typeof AppEventosIndexRoute
   '/api/public/cron/expire-orders': typeof ApiPublicCronExpireOrdersRoute
 }
@@ -201,15 +210,16 @@ export interface FileRoutesById {
   '/_app/equipa': typeof AppEquipaRoute
   '/_app/identidade': typeof AppIdentidadeRoute
   '/_app/portaria': typeof AppPortariaRoute
-  '/_app/livre-transito/$token': typeof AppLivreTransitoTokenRoute
   '/_app/visao-geral': typeof AppVisaoGeralRoute
   '/_app/zoho': typeof AppZohoRoute
   '/e/$slug': typeof ESlugRoute
   '/encomenda/$token': typeof EncomendaTokenRoute
   '/i/$tokens': typeof ITokensRoute
   '/p/$token': typeof PTokenRoute
+  '/validar-mesa/$code': typeof ValidarMesaCodeRoute
   '/_app/editor/$groupId': typeof AppEditorGroupIdRoute
   '/_app/eventos/$eventId': typeof AppEventosEventIdRoute
+  '/_app/livre-transito/$token': typeof AppLivreTransitoTokenRoute
   '/_app/eventos/': typeof AppEventosIndexRoute
   '/api/public/cron/expire-orders': typeof ApiPublicCronExpireOrdersRoute
 }
@@ -226,15 +236,16 @@ export interface FileRouteTypes {
     | '/equipa'
     | '/identidade'
     | '/portaria'
-    | '/livre-transito/$token'
     | '/visao-geral'
     | '/zoho'
     | '/e/$slug'
     | '/encomenda/$token'
     | '/i/$tokens'
     | '/p/$token'
+    | '/validar-mesa/$code'
     | '/editor/$groupId'
     | '/eventos/$eventId'
+    | '/livre-transito/$token'
     | '/eventos/'
     | '/api/public/cron/expire-orders'
   fileRoutesByTo: FileRoutesByTo
@@ -255,8 +266,10 @@ export interface FileRouteTypes {
     | '/encomenda/$token'
     | '/i/$tokens'
     | '/p/$token'
+    | '/validar-mesa/$code'
     | '/editor/$groupId'
     | '/eventos/$eventId'
+    | '/livre-transito/$token'
     | '/eventos'
     | '/api/public/cron/expire-orders'
   id:
@@ -272,15 +285,16 @@ export interface FileRouteTypes {
     | '/_app/equipa'
     | '/_app/identidade'
     | '/_app/portaria'
-    | '/_app/livre-transito/$token'
     | '/_app/visao-geral'
     | '/_app/zoho'
     | '/e/$slug'
     | '/encomenda/$token'
     | '/i/$tokens'
     | '/p/$token'
+    | '/validar-mesa/$code'
     | '/_app/editor/$groupId'
     | '/_app/eventos/$eventId'
+    | '/_app/livre-transito/$token'
     | '/_app/eventos/'
     | '/api/public/cron/expire-orders'
   fileRoutesById: FileRoutesById
@@ -296,6 +310,7 @@ export interface RootRouteChildren {
   EncomendaTokenRoute: typeof EncomendaTokenRoute
   ITokensRoute: typeof ITokensRoute
   PTokenRoute: typeof PTokenRoute
+  ValidarMesaCodeRoute: typeof ValidarMesaCodeRoute
   ApiPublicCronExpireOrdersRoute: typeof ApiPublicCronExpireOrdersRoute
 }
 
@@ -378,13 +393,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPortariaRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/livre-transito/$token': {
-      id: '/_app/livre-transito/$token'
-      path: '/livre-transito/$token'
-      fullPath: '/livre-transito/$token'
-      preLoaderRoute: typeof AppLivreTransitoTokenRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/visao-geral': {
       id: '/_app/visao-geral'
       path: '/visao-geral'
@@ -427,6 +435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/validar-mesa/$code': {
+      id: '/validar-mesa/$code'
+      path: '/validar-mesa/$code'
+      fullPath: '/validar-mesa/$code'
+      preLoaderRoute: typeof ValidarMesaCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/editor/$groupId': {
       id: '/_app/editor/$groupId'
       path: '/editor/$groupId'
@@ -448,6 +463,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEventosEventIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/livre-transito/$token': {
+      id: '/_app/livre-transito/$token'
+      path: '/livre-transito/$token'
+      fullPath: '/livre-transito/$token'
+      preLoaderRoute: typeof AppLivreTransitoTokenRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/public/cron/expire-orders': {
       id: '/api/public/cron/expire-orders'
       path: '/api/public/cron/expire-orders'
@@ -464,11 +486,11 @@ interface AppRouteChildren {
   AppEquipaRoute: typeof AppEquipaRoute
   AppIdentidadeRoute: typeof AppIdentidadeRoute
   AppPortariaRoute: typeof AppPortariaRoute
-  AppLivreTransitoTokenRoute: typeof AppLivreTransitoTokenRoute
   AppVisaoGeralRoute: typeof AppVisaoGeralRoute
   AppZohoRoute: typeof AppZohoRoute
   AppEditorGroupIdRoute: typeof AppEditorGroupIdRoute
   AppEventosEventIdRoute: typeof AppEventosEventIdRoute
+  AppLivreTransitoTokenRoute: typeof AppLivreTransitoTokenRoute
   AppEventosIndexRoute: typeof AppEventosIndexRoute
 }
 
@@ -478,11 +500,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppEquipaRoute: AppEquipaRoute,
   AppIdentidadeRoute: AppIdentidadeRoute,
   AppPortariaRoute: AppPortariaRoute,
-  AppLivreTransitoTokenRoute: AppLivreTransitoTokenRoute,
   AppVisaoGeralRoute: AppVisaoGeralRoute,
   AppZohoRoute: AppZohoRoute,
   AppEditorGroupIdRoute: AppEditorGroupIdRoute,
   AppEventosEventIdRoute: AppEventosEventIdRoute,
+  AppLivreTransitoTokenRoute: AppLivreTransitoTokenRoute,
   AppEventosIndexRoute: AppEventosIndexRoute,
 }
 
@@ -499,6 +521,7 @@ const rootRouteChildren: RootRouteChildren = {
   EncomendaTokenRoute: EncomendaTokenRoute,
   ITokensRoute: ITokensRoute,
   PTokenRoute: PTokenRoute,
+  ValidarMesaCodeRoute: ValidarMesaCodeRoute,
   ApiPublicCronExpireOrdersRoute: ApiPublicCronExpireOrdersRoute,
 }
 export const routeTree = rootRouteImport
