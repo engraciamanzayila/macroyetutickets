@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type DashboardMode = "admin" | "promoter";
 type EventRow = {
@@ -78,6 +79,10 @@ export function WorkspaceDashboard({ mode }: { mode: DashboardMode }) {
   const recentEvents = [...events]
     .sort((a, b) => (b.event_date ?? "").localeCompare(a.event_date ?? ""))
     .slice(0, 5);
+  const performanceData = recentEvents.map((event) => {
+    const totals = eventTotals.get(event.id) ?? { generated: 0, sold: 0, used: 0 };
+    return { name: event.name.length > 20 ? event.name.slice(0, 20) + "…" : event.name, generated: totals.generated, sold: totals.sold, used: totals.used };
+  });
 
   const stats = isAdmin
     ? [
@@ -129,6 +134,57 @@ export function WorkspaceDashboard({ mode }: { mode: DashboardMode }) {
                 </CardContent>
               </Card>
             ))}
+          </section>
+
+          <section className="grid gap-4 xl:grid-cols-[1.4fr_.6fr]">
+            <Card>
+              <CardHeader>
+                <CardTitle>Movimento dos eventos</CardTitle>
+                <CardDescription>Comparação de ingressos gerados, vendidos e entradas validadas nos eventos recentes.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {performanceData.length === 0 ? (
+                  <p className="py-10 text-center text-sm text-muted-foreground">Os dados dos eventos aparecerão aqui.</p>
+                ) : (
+                  <div className="h-[260px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={performanceData} margin={{ top: 8, right: 8, left: -18, bottom: 8 }}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                        <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} angle={-10} textAnchor="end" height={48} />
+                        <YAxis tick={{ fontSize: 11 }} />
+                        <Tooltip formatter={(value) => Number(value).toLocaleString("pt-AO")} />
+                        <Bar dataKey="generated" name="Gerados" fill="hsl(var(--primary))" radius={[5,5,0,0]} />
+                        <Bar dataKey="sold" name="Vendidos" fill="#16a34a" radius={[5,5,0,0]} />
+                        <Bar dataKey="used" name="Entradas" fill="#f59e0b" radius={[5,5,0,0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Estado da operação</CardTitle>
+                <CardDescription>Indicadores consolidados da sua área.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                {[
+                  { label: "Eventos publicados", value: active.length, total: Math.max(events.length, 1), color: "bg-emerald-500" },
+                  { label: "Por analisar", value: pending.length, total: Math.max(events.length, 1), color: "bg-amber-500" },
+                  { label: "Aprovados não publicados", value: approvedNotPublished.length, total: Math.max(events.length, 1), color: "bg-sky-500" },
+                ].map((item) => (
+                  <div key={item.label}>
+                    <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
+                      <span className="text-muted-foreground">{item.label}</span>
+                      <strong className="tabular-nums">{number(item.value)}</strong>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-secondary">
+                      <div className={"h-full rounded-full " + item.color} style={{ width: Math.min(100, item.value / item.total * 100) + "%" }} />
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
           </section>
 
           {isAdmin ? (
