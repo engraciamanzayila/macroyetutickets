@@ -1,7 +1,5 @@
-
--- Prevent direct role assignment through the user_roles table from bypassing
--- the approved application workflow. review_promoter_application updates the
--- application before inserting the promoter role in the same transaction.
+-- Enforce a single immutable platform administrator and prevent direct
+-- promoter-role grants that bypass the approved application + signed contract.
 CREATE OR REPLACE FUNCTION public.guard_platform_admin_role()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -9,30 +7,34 @@ SECURITY DEFINER
 SET search_path = public, auth
 AS $function$
 DECLARE
-  target_user uuid;
+  protected_admin_id uuid;
 BEGIN
+  SELECT id
+    INTO protected_admin_id
+  FROM auth.users
+  WHERE lower(coalesce(email, '')) = 'macroyetu@gmail.com'
+    AND email_confirmed_at IS NOT NULL
+  ORDER BY created_at
+  LIMIT 1;
+
   IF TG_OP = 'DELETE' THEN
-    IF OLD.role = 'admin'::public.app_role THEN
-      RAISE EXCEPTION 'O administrador máximo da plataforma não pode ser removido por esta operação.';
+    IF OLD.user_id = protected_admin_id OR OLD.role = 'admin'::public.app_role THEN
+      RAISE EXCEPTION 'A conta do Administrador Máximo é única e não pode ser alterada ou removida por outros administradores.';
     END IF;
     RETURN OLD;
   END IF;
 
-  IF TG_OP = 'UPDATE'
-     AND OLD.role = 'admin'::public.app_role
-     AND (NEW.role IS DISTINCT FROM OLD.role OR NEW.user_id IS DISTINCT FROM OLD.user_id) THEN
-    RAISE EXCEPTION 'O administrador máximo da plataforma não pode ser alterado por esta operação.';
-  END IF;
-
-  IF NEW.role = 'admin'::public.app_role THEN
-    SELECT id INTO target_user
-    FROM auth.users
-    WHERE id = NEW.user_id
-      AND lower(coalesce(email, '')) = 'macroyetu@gmail.com'
-      AND email_confirmed_at IS NOT NULL;
-
-    IF target_user IS NULL THEN
-      RAISE EXCEPTION 'Apenas a conta verificada macroyetu@gmail.com pode ser administradora máxima.';
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.user_id = protected_admin_id OR NEW.user_id = protected_admin_id
+       OR OLD.role = 'admin'::public.app_role OR NEW.role = 'admin'::public.app_role THEN
+      RAISE EXCEPTION 'A conta e a função do Administrador Máximo não podem ser alteradas por outros administradores.';
+    END IF;
+  ELSE
+    IF NEW.user_id = protected_admin_id THEN
+      RAISE EXCEPTION 'Nenhum papel adicional pode ser atribuído à conta protegida do Administrador Máximo.';
+    END IF;
+    IF NEW.role = 'admin'::public.app_role THEN
+      RAISE EXCEPTION 'Só pode existir um Administrador Máximo: macroyetu@gmail.com.';
     END IF;
   END IF;
 
@@ -46,9 +48,10 @@ BEGIN
          AND length(trim(coalesce(a.promoter_signed_name, ''))) >= 3
          AND a.admin_signed_at IS NOT NULL
          AND length(trim(coalesce(a.admin_signed_name, ''))) >= 3
+         AND jsonb_typeof(coalesce(a.document_paths, '[]'::jsonb)) = 'array'
          AND jsonb_array_length(coalesce(a.document_paths, '[]'::jsonb)) >= 2
      ) THEN
-    RAISE EXCEPTION 'A role de promotor só pode ser activada após aprovação da candidatura, entrega dos documentos e assinatura do contrato pelas duas partes.';
+    RAISE EXCEPTION 'A função de promotor só pode ser activada após aprovação da candidatura, entrega dos documentos e assinatura do contrato pelas duas partes.';
   END IF;
 
   RETURN NEW;
@@ -56,6 +59,11 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.guard_platform_admin_role() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS guard_platform_admin_role ON public.user_roles;
+CREATE TRIGGER guard_platform_admin_role
+BEFORE INSERT OR UPDATE OR DELETE ON public.user_roles
+FOR EACH ROW EXECUTE FUNCTION public.guard_platform_admin_role();
 
 -- A promoter may only be assigned to an event after the platform has
 -- approved the promoter's completed application and signed the platform contract.
