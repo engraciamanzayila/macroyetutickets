@@ -137,7 +137,7 @@ function SupportDesk() {
     }
     const {error}=await (supabase as any).from("support_cases").insert({
       case_type:caseType,subject:subject.trim(),description:description.trim(),
-      customer_user_id:caseType==="customer_order"?customerId:null,
+      customer_user_id:caseType==="customer_order"?(customerId||null):null,
       order_id:caseType==="customer_order"?orderId:null,
       promoter_user_id:caseType==="promoter_application"?promoterId:null,
       application_id:caseType==="promoter_application"?applicationId:null,
