@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tansta
 import { canOpen, getPrimaryRole, ROLE_LABEL } from "@/lib/access";
 import type { Role } from "@/lib/access";
 import { useEffect } from "react";
-import { CalendarDays, Database, LayoutGrid, LogOut, Mail, Palette, Receipt, ScanLine, Store, Users, Headset } from "lucide-react";
+import { CalendarDays, Database, LayoutGrid, LogOut, Mail, Palette, Receipt, ScanLine, Store, Users, Headset, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
