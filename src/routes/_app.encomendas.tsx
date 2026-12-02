@@ -113,14 +113,34 @@ function Orders() {
     0,
   );
 
+  const eventSales = [...paid.reduce((map, order) => {
+    const eventId = order.event_id;
+    const current = map.get(eventId) ?? {
+      id: eventId,
+      name: (order.events as { name: string } | null)?.name ?? "Evento sem nome",
+      total: 0,
+      orders: 0,
+    };
+    current.total += Number(order.total);
+    current.orders += 1;
+    map.set(eventId, current);
+    return map;
+  }, new Map<string, { id: string; name: string; total: number; orders: number }>()).values()]
+    .sort((a, b) => b.total - a.total);
+  const highestEventSales = Math.max(...eventSales.map((event) => event.total), 1);
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Vendas</h1>
-        <p className="text-muted-foreground text-sm">
-          Confirme os pagamentos recebidos para emitir os ingressos.
-        </p>
-      </div>
+    <div className="space-y-7">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">Desempenho financeiro</p>
+          <h1 className="mt-1 text-3xl font-bold">Vendas e receitas</h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Acompanhe os valores recebidos, as comissões e o desempenho financeiro de cada evento.
+          </p>
+        </div>
+        <Badge variant="outline">{paid.length} encomendas pagas</Badge>
+      </header>
       <div className="grid grid-cols-3 gap-3">
         {[
           ["Vendido", kz(total)],
@@ -133,6 +153,27 @@ function Orders() {
           </div>
         ))}
       </div>
+      {!isLoading && eventSales.length > 0 && (
+        <section className="rounded-2xl border bg-card p-5">
+          <div className="mb-5">
+            <h2 className="font-bold">Receita por evento</h2>
+            <p className="text-xs text-muted-foreground">Comparação dos valores de encomendas já pagas.</p>
+          </div>
+          <div className="space-y-5">
+            {eventSales.map((event) => (
+              <div key={event.id}>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium">{event.name}</span>
+                  <span className="text-right text-sm font-bold tabular-nums">{kz(event.total)} <span className="font-normal text-muted-foreground">· {event.orders} encomendas</span></span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-secondary">
+                  <div className="h-full rounded-full bg-primary" style={{ width: Math.max(3, event.total / highestEventSales * 100) + "%" }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       {isLoading ? (
         <p className="text-muted-foreground">A carregar…</p>
       ) : data.length === 0 ? (
