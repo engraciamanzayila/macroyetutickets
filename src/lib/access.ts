@@ -27,6 +27,7 @@ export const AREA_ROLES: Record<string, Role[]> = {
   "painel-promotor": ["promoter"],
   "visao-geral": ["admin", "promoter", "consumer_support", "promoter_support", "operations_support"],
   eventos: ["admin", "promoter", "promoter_support", "operations_support"],
+  "gestao-promotores": ["admin"],
   editor: ["promoter"],
   encomendas: ["admin", "promoter", "consumer_support", "operations_support"],
   portaria: ["promoter", "staff"],
