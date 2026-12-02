@@ -54,7 +54,7 @@ const PANEL_NAV: Record<Role, { to: PanelPath; label: string; icon: typeof Layou
 };
 
 function AppLayout() {
-  const { session, loading, isMember, roles, refreshRoles } = useAuth();
+  const { session, loading, isMember, roles, refreshRoles, isSuperAdmin } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const primaryRole = getPrimaryRole(roles);
@@ -102,8 +102,8 @@ function AppLayout() {
         <div className="mx-auto max-w-7xl px-4 min-h-16 flex items-center gap-6">
           <Link to="/"><Logo /></Link>
           <div className="hidden lg:flex flex-col min-w-32">
-            <span className="text-xs text-muted-foreground">Painel</span>
-            <span className="text-sm font-semibold">{ROLE_LABEL[primaryRole]}</span>
+            <span className="text-xs text-muted-foreground">{isSuperAdmin ? "Controlo global da plataforma" : "Área de trabalho"}</span>
+            <span className="text-sm font-semibold">{isSuperAdmin ? "Administrador Máximo" : ROLE_LABEL[primaryRole]}</span>
           </div>
           <nav className="hidden md:flex items-center gap-1 flex-1">
             {nav.map(({ to, label, icon: I }) => (
@@ -117,7 +117,7 @@ function AppLayout() {
           <Button variant="ghost" size="icon" onClick={() => supabase.auth.signOut()} title="Sair"><LogOut className="h-4 w-4" /></Button>
         </div>
       </header>
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 pb-24 md:pb-8">
+      <main className={`flex-1 mx-auto w-full max-w-7xl px-4 py-8 pb-24 md:pb-8 ${isSuperAdmin ? "border-t-2 border-primary/70" : ""}`}>
         {allowed ? <Outlet /> : (
           <div className="py-20 text-center space-y-3">
             <h1 className="text-2xl font-bold">Sem acesso a esta área</h1>
