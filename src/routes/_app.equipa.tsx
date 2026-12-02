@@ -19,6 +19,8 @@ export const Route = createFileRoute("/_app/equipa")({
 });
 
 import type { Role } from "@/lib/access";
+const SUPER = "macroyetu@gmail.com";
+
 function Team() {
   const { session, isSuperAdmin } = useAuth();
   const qc = useQueryClient();
@@ -183,7 +185,7 @@ function Team() {
                 {p.wants_promoter && current !== "promoter" && <p className="text-xs text-primary font-medium">Pediu para ser promotor</p>}
               </div>
               <div className="flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
-                {([[null, "Sem acesso"], ["staff", "Portaria"], ["operations_support", "Equipa de Operações e Apoio"], ["promoter", "Promotor (por candidatura)"]] as const).map(([r, l]) => (
+                {([[null, "Sem acesso"], ["staff", "Portaria"], ["consumer_support", "Apoio ao cliente"], ["promoter_support", "Apoio ao promotor"], ["promoter", "Promotor (por candidatura)"]] as const).map(([r, l]) => (
                   <Button key={l} size="sm" variant={current === r ? "default" : "ghost"} disabled={lockedRow || r === "promoter" || current === "admin"} onClick={() => setRole(p.id, r)}>{l}</Button>
                 ))}
               </div>
