@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tansta
 import { canOpen, getPrimaryRole, ROLE_LABEL } from "@/lib/access";
 import type { Role } from "@/lib/access";
 import { useEffect } from "react";
-import { CalendarDays, Database, LayoutGrid, LogOut, Mail, Palette, Receipt, ScanLine, Store, Users } from "lucide-react";
+import { CalendarDays, Database, LayoutGrid, LogOut, Mail, Receipt, ScanLine, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,7 +23,6 @@ const PANEL_NAV: Record<Role, { to: PanelPath; label: string; icon: typeof Layou
     { to: "/eventos", label: "Eventos", icon: CalendarDays },
     { to: "/encomendas", label: "Vendas", icon: Receipt },
     { to: "/equipa", label: "Equipa", icon: Users },
-    { to: "/identidade", label: "Identidade", icon: Palette },
     { to: "/zoho", label: "E-mail Zoho", icon: Mail },
     { to: "/bases-dados", label: "Bases de dados", icon: Database },
   ],
@@ -63,6 +62,7 @@ function AppLayout() {
   const panelNav = primaryRole ? PANEL_NAV[primaryRole] : [];
   const nav = panelNav.filter((item) => canOpen(item.to, primaryRole ? [primaryRole] : []));
   const allowed = canOpen(pathname, primaryRole ? [primaryRole] : []);
+  const homePath: PanelPath = primaryRole === "admin" ? "/painel-admin" : primaryRole === "promoter" ? "/painel-promotor" : (nav[0]?.to ?? "/painel-admin");
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/login" });
@@ -102,7 +102,7 @@ function AppLayout() {
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 min-h-16 flex items-center gap-6">
-          <Link to="/"><Logo /></Link>
+          <Link to={homePath}><Logo /></Link>
           <div className="hidden lg:flex flex-col min-w-32">
             <span className="text-xs text-muted-foreground">Painel</span>
             <span className="text-sm font-semibold">{ROLE_LABEL[primaryRole]}</span>
@@ -115,7 +115,6 @@ function AppLayout() {
             ))}
           </nav>
           <div className="flex-1 md:hidden" />
-          <Button asChild variant="ghost" size="icon" title="Loja"><Link to="/"><Store className="h-4 w-4" /></Link></Button>
           <Button variant="ghost" size="icon" onClick={() => supabase.auth.signOut()} title="Sair"><LogOut className="h-4 w-4" /></Button>
         </div>
       </header>

@@ -1,9 +1,11 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useSuspenseQuery, queryOptions } from '@tanstack/react-query';
 import { ArrowUpRight, CalendarDays, MapPin, Search, Ticket, Music2, Sparkles, ShieldCheck, Smartphone, Users, PlayCircle, ChevronRight, Clock3 } from 'lucide-react';
 import { listStoreEvents } from '@/lib/store.functions';
 import { StoreHeader } from '@/components/store/StoreHeader';
+import { useAuth } from '@/lib/auth';
+import { getPrimaryRole } from '@/lib/access';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,7 +27,25 @@ export const Route = createFileRoute('/')({
 const PUBLIC_STORE_ENABLED = true;
 
 function Home() {
-  // A loja pública não depende de sessão nem de perfil interno.
+  const { session, roles, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (loading || !session) return;
+    const role = getPrimaryRole(roles);
+    const destination = role === 'admin' ? '/painel-admin'
+      : role === 'promoter' ? '/painel-promotor'
+      : role === 'staff' ? '/portaria'
+      : role === 'consumer_support' ? '/encomendas'
+      : role === 'promoter_support' || role === 'operations_support' ? '/visao-geral'
+      : null;
+    if (destination) void navigate({ to: destination as never, replace: true });
+  }, [loading, session, roles, navigate]);
+
+  // Contas internas não devem começar pela loja pública.
+  if (loading || (session && getPrimaryRole(roles))) {
+    return <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">A abrir o seu espaço MY Tickets…</main>;
+  }
   return PUBLIC_STORE_ENABLED ? <Store /> : <ComingSoon />;
 }
 

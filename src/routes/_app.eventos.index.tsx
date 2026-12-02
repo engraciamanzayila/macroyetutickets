@@ -27,32 +27,31 @@ function Events() {
   const { isManager, isAdmin, session } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const { data: events = [], isLoading } = useQuery({
-    queryKey: ["events"],
+  const { data: events = [], isLoading, isError, error: eventsError } = useQuery({
+    queryKey: ["events", session?.user.id, isAdmin, isManager],
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
-      const [{ data, error }, { data: activeGroups, error: groupsError }] = await Promise.all([
-        supabase.from("events").select("*").order("created_at", { ascending: false }),
+      const [{ data, error }, { data: activeGroups, error: groupsError }, { data: overview, error: overviewError }] = await Promise.all([
+        supabase.from("events")
+          .select("id,name,event_date,event_time,venue,city,category,description,approval_status,published,created_at,owner_id")
+          .order("created_at", { ascending: false }),
         supabase.from("ticket_groups").select("id, event_id").is("archived_at", null),
+        supabase.rpc("ticket_overview"),
       ]);
       if (error) throw error;
       if (groupsError) throw groupsError;
+      if (overviewError) throw overviewError;
 
       const groupCounts: Record<string, number> = {};
-      const activeGroupIds = (activeGroups ?? []).map((group) => group.id);
       for (const group of activeGroups ?? []) {
         groupCounts[group.event_id] = (groupCounts[group.event_id] ?? 0) + 1;
       }
 
+      // A função agrega os ingressos na base de dados; evita descarregar cada ingresso para o browser.
       const ticketCounts: Record<string, number> = {};
-      if (activeGroupIds.length > 0) {
-        const { data: activeTickets, error: ticketsError } = await supabase
-          .from("tickets")
-          .select("event_id")
-          .in("group_id", activeGroupIds);
-        if (ticketsError) throw ticketsError;
-        for (const ticket of activeTickets ?? []) {
-          ticketCounts[ticket.event_id] = (ticketCounts[ticket.event_id] ?? 0) + 1;
-        }
+      for (const row of (overview ?? []) as { event_id: string; generated: number }[]) {
+        ticketCounts[row.event_id] = (ticketCounts[row.event_id] ?? 0) + Number(row.generated ?? 0);
       }
 
       return (data ?? []).map((event) => ({
@@ -171,7 +170,11 @@ function Events() {
         </section>
       )}
       {isLoading ? (
-        <p className="text-muted-foreground">A carregar…</p>
+        <p className="text-muted-foreground">A carregar eventos…</p>
+      ) : isError ? (
+        <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">
+          Não foi possível carregar os eventos: {(eventsError as Error).message}
+        </div>
       ) : events.length === 0 ? (
         <div className="rounded-2xl border border-dashed p-12 text-center text-muted-foreground">Ainda não há eventos.</div>
       ) : (
