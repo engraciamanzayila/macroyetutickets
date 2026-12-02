@@ -143,7 +143,11 @@ BEGIN
     AND length(trim(coalesce(promoter_signed_name, ''))) >= 3
     AND admin_signed_at IS NOT NULL
     AND length(trim(coalesce(admin_signed_name, ''))) >= 3
-    AND jsonb_array_length(coalesce(document_paths, '[]'::jsonb)) >= 2
+    AND CASE
+      WHEN jsonb_typeof(coalesce(document_paths, '[]'::jsonb)) = 'array'
+      THEN jsonb_array_length(coalesce(document_paths, '[]'::jsonb)) >= 2
+      ELSE false
+    END
   ORDER BY reviewed_at DESC NULLS LAST, created_at DESC
   LIMIT 1
   FOR UPDATE;
