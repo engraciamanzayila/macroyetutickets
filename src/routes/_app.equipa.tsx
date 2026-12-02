@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_app/equipa")({
   head: () => ({
@@ -180,7 +181,7 @@ function Team() {
           return (
             <div key={p.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="flex-1 min-w-[200px]">
-                <p className="font-semibold">{p.full_name || p.email}{targetSuper && <span className="ml-2 text-xs text-primary">Administrador principal</span>}</p>
+                <p className="font-semibold">{p.full_name || p.email}{p.email?.toLowerCase() === SUPER && <span className="ml-2 text-xs text-primary">Administrador Máximo</span>}</p>
                 <p className="text-xs text-muted-foreground">{p.email}{p.phone ? ` · ${p.phone}` : ""}</p>
                 {p.wants_promoter && current !== "promoter" && <p className="text-xs text-primary font-medium">Pediu para ser promotor</p>}
               </div>
