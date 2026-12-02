@@ -70,7 +70,7 @@ RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
-AS $$
+AS $function$
 DECLARE
   event_row public.events;
   application_row public.promoter_applications;
@@ -147,7 +147,7 @@ BEGIN
       promoter_assigned_at = now()
   WHERE id = p_event;
 END;
-$$;
+$function$;
 
 REVOKE ALL ON FUNCTION public.assign_event_promoter(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.assign_event_promoter(uuid, uuid) TO authenticated;
