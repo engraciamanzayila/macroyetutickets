@@ -19,14 +19,12 @@ export const Route = createFileRoute("/_app/equipa")({
 });
 
 import type { Role } from "@/lib/access";
-const SUPER = "macroyetu@gmail.com";
-
 function Team() {
   const { session, isSuperAdmin } = useAuth();
-  const isSuper = isSuperAdmin;
   const qc = useQueryClient();
   const { data = [] } = useQuery({
     queryKey: ["team"],
+    enabled: isSuperAdmin,
     queryFn: async () => {
       const [{ data: profiles }, { data: roles }] = await Promise.all([
         supabase.from("profiles").select("*").order("created_at"),
@@ -176,8 +174,7 @@ function Team() {
             : p.roles.includes("consumer_support") || p.roles.includes("promoter_support") ? "operations_support"
             : p.roles.includes("staff") ? "staff"
             : null;
-          const targetSuper = p.email?.toLowerCase() === SUPER;
-          const lockedRow = p.id === session?.user.id || targetSuper || (current === "admin" && !isSuper);
+          const lockedRow = p.id === session?.user.id || current === "admin";
           return (
             <div key={p.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="flex-1 min-w-[200px]">
