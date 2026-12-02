@@ -1,5 +1,37 @@
 -- Enforce a single immutable platform administrator and prevent direct
 -- promoter-role grants that bypass the approved application + signed contract.
+-- Fail safely if the current data already contains an unexpected or duplicate
+-- admin account; never silently transfer the protected platform identity.
+DO $migration$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public.user_roles r
+    LEFT JOIN auth.users u ON u.id = r.user_id
+    WHERE r.role = 'admin'::public.app_role
+      AND (
+        u.id IS NULL
+        OR lower(coalesce(u.email, '')) <> 'macroyetu@gmail.com'
+        OR u.email_confirmed_at IS NULL
+      )
+  ) THEN
+    RAISE EXCEPTION 'Existe uma conta administrativa fora da identidade protegida. Corrija os dados antes de aplicar esta migration.';
+  END IF;
+
+  IF (
+    SELECT count(*)
+    FROM public.user_roles
+    WHERE role = 'admin'::public.app_role
+  ) > 1 THEN
+    RAISE EXCEPTION 'Foram encontradas várias contas de administrador. A migration foi interrompida para evitar alterações automáticas.';
+  END IF;
+END;
+$migration$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS user_roles_single_platform_admin_idx
+  ON public.user_roles (role)
+  WHERE role = 'admin'::public.app_role;
+
 CREATE OR REPLACE FUNCTION public.guard_platform_admin_role()
 RETURNS trigger
 LANGUAGE plpgsql
