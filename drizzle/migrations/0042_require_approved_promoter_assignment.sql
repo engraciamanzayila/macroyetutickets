@@ -1,0 +1,94 @@
+-- A promoter may only be assigned to an event after the platform has
+-- approved the promoter's completed application and signed the platform contract.
+-- This closes the legacy path that granted the promoter role directly from
+-- assign_event_promoter, bypassing promoter onboarding.
+
+CREATE OR REPLACE FUNCTION public.assign_event_promoter(
+  p_event uuid,
+  p_promoter uuid
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  event_row public.events;
+  application_row public.promoter_applications;
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'forbidden';
+  END IF;
+
+  IF p_promoter IS NULL OR p_promoter = auth.uid() THEN
+    RAISE EXCEPTION 'O administrador não pode ser o promotor do evento.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = p_promoter
+  ) THEN
+    RAISE EXCEPTION 'A conta indicada ainda não existe na MY Tickets.';
+  END IF;
+
+  SELECT *
+  INTO application_row
+  FROM public.promoter_applications
+  WHERE user_id = p_promoter
+    AND status = 'approved'
+    AND promoter_signed_at IS NOT NULL
+    AND length(trim(coalesce(promoter_signed_name, ''))) >= 3
+    AND admin_signed_at IS NOT NULL
+    AND length(trim(coalesce(admin_signed_name, ''))) >= 3
+    AND jsonb_array_length(coalesce(document_paths, '[]'::jsonb)) >= 2
+  ORDER BY reviewed_at DESC NULLS LAST, created_at DESC
+  LIMIT 1
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Só pode atribuir um promotor com candidatura aprovada, documentos entregues e contrato assinado pelas duas partes.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.user_roles
+    WHERE user_id = p_promoter
+      AND role IN ('admin', 'staff', 'consumer_support', 'promoter_support')
+  ) THEN
+    RAISE EXCEPTION 'Esta conta tem um perfil interno ou administrativo e não pode ser associada como promotor.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.user_roles
+    WHERE user_id = p_promoter
+      AND role = 'promoter'
+  ) THEN
+    RAISE EXCEPTION 'A candidatura está aprovada, mas a role de promotor ainda não foi activada pelo fluxo de aprovação.';
+  END IF;
+
+  SELECT *
+  INTO event_row
+  FROM public.events
+  WHERE id = p_event
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Evento não encontrado.';
+  END IF;
+
+  IF event_row.published OR event_row.approval_status = 'approved' THEN
+    RAISE EXCEPTION 'A atribuição do responsável deve ser feita antes da aprovação e publicação.';
+  END IF;
+
+  UPDATE public.events
+  SET owner_id = p_promoter,
+      promoter_assigned_by = auth.uid(),
+      promoter_assigned_at = now()
+  WHERE id = p_event;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.assign_event_promoter(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.assign_event_promoter(uuid, uuid) TO authenticated;
