@@ -4,24 +4,20 @@ export const ROLE_LABEL: Record<Role, string> = {
   admin: "Administração",
   promoter: "Promotor",
   staff: "Portaria",
-  operations_support: "Equipa de Operações e Apoio",
-  consumer_support: "Equipa de Operações e Apoio",
-  promoter_support: "Equipa de Operações e Apoio",
+  operations_support: "Equipa de Operações (perfil antigo)",
+  consumer_support: "Apoio ao cliente",
+  promoter_support: "Apoio ao promotor",
 };
 
-/** Normaliza os dois papéis antigos de apoio num único painel, sem alterar os dados existentes. */
+/** Mantém os perfis de apoio separados; o papel antigo continua reconhecido por compatibilidade. */
 export function normalizeRoles(roles: Role[]): Role[] {
-  const normalized = roles.filter((role) => role !== "consumer_support" && role !== "promoter_support");
-  if (roles.includes("consumer_support") || roles.includes("promoter_support") || roles.includes("operations_support")) {
-    normalized.push("operations_support");
-  }
-  return [...new Set(normalized)];
+  return [...new Set(roles)];
 }
 
 /** Uma conta com vários papéis entra no painel de maior prioridade, sem alternância de identidade. */
 export function getPrimaryRole(roles: Role[]): Role | null {
   const normalized = normalizeRoles(roles);
-  const priority: Role[] = ["admin", "promoter", "operations_support", "staff"];
+  const priority: Role[] = ["admin", "promoter", "consumer_support", "promoter_support", "operations_support", "staff"];
   return priority.find((role) => normalized.includes(role)) ?? null;
 }
 
@@ -29,10 +25,10 @@ export function getPrimaryRole(roles: Role[]): Role | null {
 export const AREA_ROLES: Record<string, Role[]> = {
   "painel-admin": ["admin"],
   "painel-promotor": ["promoter"],
-  "visao-geral": ["admin", "promoter", "operations_support"],
-  eventos: ["admin", "promoter", "operations_support"],
+  "visao-geral": ["admin", "promoter", "consumer_support", "promoter_support", "operations_support"],
+  eventos: ["admin", "promoter", "promoter_support", "operations_support"],
   editor: ["promoter"],
-  encomendas: ["admin", "promoter", "operations_support"],
+  encomendas: ["admin", "promoter", "consumer_support", "operations_support"],
   portaria: ["promoter", "staff"],
   "livre-transito": ["promoter", "staff"],
   equipa: ["admin"],

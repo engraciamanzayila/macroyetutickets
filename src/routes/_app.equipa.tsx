@@ -22,11 +22,11 @@ import type { Role } from "@/lib/access";
 const SUPER = "macroyetu@gmail.com";
 
 function Team() {
-  const { session, isAdmin } = useAuth();
-  const isSuper = session?.user.email?.toLowerCase() === SUPER;
+  const { session, isSuperAdmin } = useAuth();
   const qc = useQueryClient();
   const { data = [] } = useQuery({
     queryKey: ["team"],
+    enabled: isSuperAdmin,
     queryFn: async () => {
       const [{ data: profiles }, { data: roles }] = await Promise.all([
         supabase.from("profiles").select("*").order("created_at"),
@@ -39,7 +39,7 @@ function Team() {
 
   const { data: applications = [], refetch: refetchApplications } = useQuery({
     queryKey: ["promoter-applications"],
-    enabled: isAdmin,
+    enabled: isSuperAdmin,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("promoter_applications").select("*").order("created_at", { ascending: false });
       if (error) throw error;
@@ -51,11 +51,11 @@ function Team() {
   const [payoutNotes, setPayoutNotes] = useState<Record<string,string>>({});
   const [payoutReferences, setPayoutReferences] = useState<Record<string,string>>({});
   const { data: payoutRequests = [], refetch: refetchPayouts } = useQuery({
-    queryKey: ["promoter-payout-requests"], enabled: isAdmin,
+    queryKey: ["promoter-payout-requests"], enabled: isSuperAdmin,
     queryFn: async () => { const {data,error}=await (supabase as any).from("promoter_payout_requests").select("*").order("created_at",{ascending:false}); if(error) throw error; return data ?? []; },
   });
   const { data: promoterMessages = [], refetch: refetchPromoterMessages } = useQuery({
-    queryKey: ["promoter-messages-admin"], enabled: isAdmin,
+    queryKey: ["promoter-messages-admin"], enabled: isSuperAdmin,
     queryFn: async () => { const {data,error}=await (supabase as any).from("promoter_messages").select("id,application_id,sender_id,body,created_at").order("created_at",{ascending:true}); if(error) throw error; return data ?? []; },
   });
   const reviewApplication = async (id: string, decision: string) => {
@@ -90,6 +90,8 @@ function Team() {
   };
 
   const setRole = async (uid: string, role: Role | null) => {
+    if (!isSuperAdmin) return toast.error("Só o Administrador Máximo pode gerir os acessos da equipa.");
+    if (role === "admin") return toast.error("A função de Administrador Máximo é única e não pode ser atribuída a outra conta.");
     if (role === "promoter") return toast.error("A activação de promotores só pode ocorrer pela aprovação de uma candidatura com contrato assinado.");
     if (uid === session?.user.id) return toast.error("Não pode alterar o seu próprio acesso.");
     const del = await supabase.from("user_roles").delete().eq("user_id", uid).select();
@@ -107,7 +109,7 @@ function Team() {
     qc.invalidateQueries({ queryKey: ["team"] });
   };
 
-  if (!isAdmin) return <p className="text-muted-foreground">Apenas administradores.</p>;
+  if (!isSuperAdmin) return <p className="text-muted-foreground">Esta área é exclusiva do Administrador Máximo da MY Tickets.</p>;
   const pending = data.filter((p) => p.wants_promoter && !p.roles.includes("promoter"));
 
   return (
@@ -173,11 +175,13 @@ function Team() {
         {data.map((p) => {
           const current: Role | null = p.roles.includes("admin") ? "admin"
             : p.roles.includes("promoter") ? "promoter"
-            : p.roles.includes("consumer_support") || p.roles.includes("promoter_support") ? "operations_support"
+            : p.roles.includes("consumer_support") ? "consumer_support"
+            : p.roles.includes("promoter_support") ? "promoter_support"
+            : p.roles.includes("operations_support") ? "operations_support"
             : p.roles.includes("staff") ? "staff"
             : null;
           const targetSuper = p.email?.toLowerCase() === SUPER;
-          const lockedRow = p.id === session?.user.id || targetSuper || (current === "admin" && !isSuper);
+          const lockedRow = p.id === session?.user.id || targetSuper;
           return (
             <div key={p.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="flex-1 min-w-[200px]">
@@ -186,8 +190,8 @@ function Team() {
                 {p.wants_promoter && current !== "promoter" && <p className="text-xs text-primary font-medium">Pediu para ser promotor</p>}
               </div>
               <div className="flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
-                {([[null, "Sem acesso"], ["staff", "Portaria"], ["operations_support", "Equipa de Operações e Apoio"], ["promoter", "Promotor (por candidatura)"], ["admin", "Gestão"]] as const).map(([r, l]) => (
-                  <Button key={l} size="sm" variant={current === r ? "default" : "ghost"} disabled={lockedRow || r === "promoter" || (r === "admin" && !isSuper)} onClick={() => setRole(p.id, r)}>{l}</Button>
+                {([[null, "Sem acesso"], ["staff", "Portaria"], ["consumer_support", "Apoio ao cliente"], ["promoter_support", "Apoio ao promotor"], ["promoter", "Promotor (por candidatura)"]] as const).map(([r, l]) => (
+                  <Button key={l} size="sm" variant={current === r ? "default" : "ghost"} disabled={lockedRow || r === "promoter"} onClick={() => setRole(p.id, r)}>{l}</Button>
                 ))}
               </div>
             </div>
