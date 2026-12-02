@@ -7,7 +7,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, auth
-AS $
+AS $function$
 DECLARE
   target_user uuid;
 BEGIN
@@ -53,7 +53,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$function$;
 
 REVOKE ALL ON FUNCTION public.guard_platform_admin_role() FROM PUBLIC, anon, authenticated;
 
