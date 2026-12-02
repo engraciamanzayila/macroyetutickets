@@ -66,6 +66,28 @@ function SupportDesk() {
       return (data ?? []) as Message[];
     },
   });
+  const linkedOrdersQuery=useQuery({
+    queryKey:["support-linked-orders",casesQuery.data?.map(item=>item.order_id).filter(Boolean)],
+    enabled:(casesQuery.data??[]).some(item=>!!item.order_id),
+    queryFn:async()=>{
+      const ids=(casesQuery.data??[]).map(item=>item.order_id).filter((id):id is string=>!!id);
+      if(!ids.length) return [];
+      const {data,error}=await supabase.from("orders").select("id,buyer_name,buyer_phone,buyer_email,status,total,delivery_channel,created_at").in("id",ids);
+      if(error) throw error;
+      return data??[];
+    },
+  });
+  const linkedPromotersQuery=useQuery({
+    queryKey:["support-linked-promoters",casesQuery.data?.map(item=>item.promoter_user_id).filter(Boolean)],
+    enabled:(casesQuery.data??[]).some(item=>!!item.promoter_user_id),
+    queryFn:async()=>{
+      const ids=(casesQuery.data??[]).map(item=>item.promoter_user_id).filter((id):id is string=>!!id);
+      if(!ids.length) return [];
+      const {data,error}=await supabase.from("profiles").select("id,full_name,email,phone").in("id",ids);
+      if(error) throw error;
+      return data??[];
+    },
+  });
   const teamQuery = useQuery({
     queryKey:["support-team-options"],
     enabled:isSuperAdmin,
@@ -189,12 +211,16 @@ function SupportDesk() {
       {casesQuery.isLoading?<p className="text-sm text-muted-foreground">A carregar atendimentos…</p>:casesQuery.error?<p className="rounded-lg border border-destructive/30 p-4 text-sm text-destructive">Não foi possível carregar os atendimentos. Confirme se a migração de apoio foi instalada no ambiente de testes. {(casesQuery.error as Error).message}</p>:visibleCases.length===0?<div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Não existem atendimentos nesta fila.</div>:visibleCases.map(item=>{
         const caseMessages=messages.filter(m=>m.case_id===item.id && (m.visibility==="public"||isSuperAdmin||item.assigned_to===session?.user.id));
         const assigned=supportMembers.find(m=>m.id===item.assigned_to);
+        const linkedOrder=linkedOrdersQuery.data?.find(order=>order.id===item.order_id);
+        const linkedPromoter=linkedPromotersQuery.data?.find(profile=>profile.id===item.promoter_user_id);
         return <article key={item.id} className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{item.subject}</h3><Badge variant="secondary">{item.case_type==="customer_order"?"Cliente":"Promotor"}</Badge></div><p className="mt-1 text-xs text-muted-foreground">Criado {new Date(item.created_at).toLocaleString("pt-AO")} · Actualizado {new Date(item.updated_at).toLocaleString("pt-AO")}</p></div>
             <Badge variant={item.status==="resolved"||item.status==="closed"?"default":"outline"}>{STATUS[item.status]??item.status}</Badge>
           </div>
           <p className="whitespace-pre-wrap text-sm">{item.description}</p>
+          {linkedOrder&&<div className="grid gap-1 rounded-lg border bg-muted/30 p-3 text-xs sm:grid-cols-2"><p><b>Cliente:</b> {linkedOrder.buyer_name}</p><p><b>Telefone:</b> {linkedOrder.buyer_phone}</p><p><b>E-mail:</b> {linkedOrder.buyer_email||"Não indicado"}</p><p><b>Encomenda:</b> {linkedOrder.status} · {Number(linkedOrder.total).toLocaleString("pt-AO")} Kz</p><p><b>Entrega:</b> {linkedOrder.delivery_channel}</p></div>}
+          {linkedPromoter&&<div className="grid gap-1 rounded-lg border bg-muted/30 p-3 text-xs sm:grid-cols-2"><p><b>Promotor:</b> {linkedPromoter.full_name||"—"}</p><p><b>E-mail:</b> {linkedPromoter.email||"—"}</p><p><b>Telefone:</b> {linkedPromoter.phone||"—"}</p></div>}
           {isSuperAdmin&&<div className="flex flex-wrap items-center gap-2"><p className="text-xs text-muted-foreground">Responsável: {assigned?.full_name||assigned?.email||"Sem correspondência de equipa"} · {assigned?ROLE_LABEL[assigned.role]:"—"}</p><select className="h-9 rounded-md border bg-background px-2 text-sm" value={assigneeDrafts[item.id]??item.assigned_to??""} onChange={e=>setAssigneeDrafts(v=>({...v,[item.id]:e.target.value}))}><option value="">Seleccionar responsável...</option>{supportMembers.filter(m=>m.role===(item.case_type==="customer_order"?"consumer_support":"promoter_support")).map(m=><option key={m.id} value={m.id}>{m.full_name||m.email||m.id}</option>)}</select><Button size="sm" variant="outline" onClick={()=>void reassignCase(item)} disabled={!assigneeDrafts[item.id]||assigneeDrafts[item.id]===item.assigned_to}>Reatribuir</Button></div>}
           <div className="space-y-2 rounded-xl bg-muted/40 p-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Histórico de comunicação</p>
