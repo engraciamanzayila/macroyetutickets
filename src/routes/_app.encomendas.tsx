@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { sendTicketEmail } from "@/lib/order-email.functions";
 import { createTicketEmailAttachment } from "@/lib/ticket-files";
 import { deliveryLabel, kz, methodLabel, STATUS_LABEL } from "@/lib/payments";import { COMMISSION_STANDARD } from "@/lib/company";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/_app/encomendas")({
 
 function Orders() {
   const qc = useQueryClient();
+  const { isManager, isAdmin } = useAuth();
   const { data = [], isLoading } = useQuery({
     queryKey: ["orders"],
     queryFn: async () => {
@@ -116,12 +118,12 @@ function Orders() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Vendas</h1>
+        <h1 className="text-3xl font-bold">{isAdmin ? "Vendas da plataforma" : isManager ? "As minhas vendas" : "Apoio a encomendas"}</h1>
         <p className="text-muted-foreground text-sm">
-          Confirme os pagamentos recebidos para emitir os ingressos.
+          {isManager ? "Consulte as encomendas e confirme os pagamentos recebidos para emitir os ingressos." : "Consulte o estado das encomendas e ajude os clientes com questões de entrega. As operações financeiras estão reservadas à gestão do evento."}
         </p>
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      {isManager && <div className="grid grid-cols-3 gap-3">
         {[
           ["Vendido", kz(total)],
           ["Comissão plataforma", kz(fee)],
@@ -132,7 +134,7 @@ function Orders() {
             <p className="text-lg font-bold">{v}</p>
           </div>
         ))}
-      </div>
+      </div>}
       {isLoading ? (
         <p className="text-muted-foreground">A carregar…</p>
       ) : data.length === 0 ? (
@@ -181,7 +183,7 @@ function Orders() {
                   Tentar e-mail novamente
                 </Button>
               )}
-              {eff === "pending" && (
+              {isManager && eff === "pending" && (
                 <div className="flex gap-1">
                   <Button size="sm" onClick={() => confirm(o.id)}>
                     Confirmar pagamento
