@@ -89,6 +89,7 @@ function Team() {
 
   const setRole = async (uid: string, role: Role | null) => {
     if (role === "promoter") return toast.error("A activação de promotores só pode ocorrer pela aprovação de uma candidatura com contrato assinado.");
+    if (role === "admin") return toast.error("O Administrador Máximo é único e não pode ser atribuído a outra conta.");
     if (uid === session?.user.id) return toast.error("Não pode alterar o seu próprio acesso.");
     const del = await supabase.from("user_roles").delete().eq("user_id", uid).select();
     if (del.error) return toast.error(del.error.message);
