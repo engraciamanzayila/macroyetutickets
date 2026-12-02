@@ -48,6 +48,7 @@ function SupportDesk() {
   const [messageDrafts,setMessageDrafts] = useState<Record<string,string>>({});
   const [internalNotes,setInternalNotes] = useState<Record<string,boolean>>({});
   const [statusDrafts,setStatusDrafts] = useState<Record<string,string>>({});
+  const [assigneeDrafts,setAssigneeDrafts] = useState<Record<string,string>>({});
 
   const casesQuery = useQuery({
     queryKey:["support-cases"],
@@ -132,6 +133,17 @@ function SupportDesk() {
     await qc.invalidateQueries({queryKey:["support-cases"]});
     toast.success("Estado actualizado.");
   };
+  const reassignCase=async(item:SupportCase)=>{
+    const uid=assigneeDrafts[item.id];
+    if(!uid) return toast.error("Seleccione o novo responsável.");
+    const role=supportMembers.find(m=>m.id===uid)?.role;
+    const expected=item.case_type==="customer_order"?"consumer_support":"promoter_support";
+    if(role!==expected) return toast.error("O responsável seleccionado não pertence à equipa correcta.");
+    const {error}=await (supabase as any).from("support_cases").update({assigned_to:uid,assigned_role:role}).eq("id",item.id);
+    if(error) return toast.error(error.message);
+    await qc.invalidateQueries({queryKey:["support-cases"]});
+    toast.success("Atendimento reatribuído.");
+  };
   const sendMessage=async(item:SupportCase)=>{
     const body=(messageDrafts[item.id]??"").trim();
     if(!body) return;
@@ -183,7 +195,7 @@ function SupportDesk() {
             <Badge variant={item.status==="resolved"||item.status==="closed"?"default":"outline"}>{STATUS[item.status]??item.status}</Badge>
           </div>
           <p className="whitespace-pre-wrap text-sm">{item.description}</p>
-          {isSuperAdmin&&<p className="text-xs text-muted-foreground">Responsável: {assigned?.full_name||assigned?.email||"Sem correspondência de equipa"} · {assigned?ROLE_LABEL[assigned.role]:"—"}</p>}
+          {isSuperAdmin&&<div className="flex flex-wrap items-center gap-2"><p className="text-xs text-muted-foreground">Responsável: {assigned?.full_name||assigned?.email||"Sem correspondência de equipa"} · {assigned?ROLE_LABEL[assigned.role]:"—"}</p><select className="h-9 rounded-md border bg-background px-2 text-sm" value={assigneeDrafts[item.id]??item.assigned_to??""} onChange={e=>setAssigneeDrafts(v=>({...v,[item.id]:e.target.value}))}><option value="">Seleccionar responsável...</option>{supportMembers.filter(m=>m.role===(item.case_type==="customer_order"?"consumer_support":"promoter_support")).map(m=><option key={m.id} value={m.id}>{m.full_name||m.email||m.id}</option>)}</select><Button size="sm" variant="outline" onClick={()=>void reassignCase(item)} disabled={!assigneeDrafts[item.id]||assigneeDrafts[item.id]===item.assigned_to}>Reatribuir</Button></div>}
           <div className="space-y-2 rounded-xl bg-muted/40 p-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Histórico de comunicação</p>
             {caseMessages.length===0?<p className="text-xs text-muted-foreground">Ainda sem mensagens.</p>:caseMessages.map(m=><div key={m.id} className="rounded-lg border bg-background p-3"><div className="mb-1 flex justify-between gap-2 text-[11px] text-muted-foreground"><span>{m.sender_id===session?.user.id?"Você":"Participante"}{m.visibility==="internal"?" · Nota interna":""}</span><span>{new Date(m.created_at).toLocaleString("pt-AO")}</span></div><p className="whitespace-pre-wrap text-sm">{m.body}</p></div>)}
