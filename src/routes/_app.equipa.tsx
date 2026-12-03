@@ -35,15 +35,48 @@ function Team() {
     if (!isSuperAdmin) return toast.error("Só o Administrador Máximo pode gerir os acessos da equipa.");
     if (role === "admin" || role === "promoter") return toast.error("Administradores e promotores seguem processos próprios de aprovação.");
     if (uid === session?.user.id) return toast.error("Não pode alterar o seu próprio acesso.");
-    const del = await supabase.from("user_roles").delete().eq("user_id", uid).select();
-    if (del.error) return toast.error(del.error.message);
-    if (role) {
-      const assigned = role === "operations_support" ? ["consumer_support", "promoter_support"] : [role];
+    const { data: existing, error: readError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid);
+    if (readError) return toast.error(readError.message);
+
+    const currentRoles = (existing ?? []).map((item) => item.role as Role);
+    if (currentRoles.includes("admin") || currentRoles.includes("promoter")) {
+      return toast.error("As funções de administrador e promotor não podem ser alteradas nesta área.");
+    }
+
+    const desiredRoles = role === null
+      ? []
+      : role === "operations_support"
+        ? ["consumer_support", "promoter_support"]
+        : [role];
+    const toAdd = desiredRoles.filter((value) => !currentRoles.includes(value as Role));
+    const toRemove = currentRoles.filter((value) => !desiredRoles.includes(value));
+
+    // Add first. If insertion fails, the user's existing access remains intact.
+    if (toAdd.length > 0) {
       const { error } = await supabase.from("user_roles").insert(
-        assigned.map((value) => ({ user_id: uid, role: value as "consumer_support" | "promoter_support" | "staff" }))
+        toAdd.map((value) => ({ user_id: uid, role: value as "consumer_support" | "promoter_support" | "staff" }))
       );
       if (error) return toast.error(error.message);
     }
+
+    // Only remove old roles after all requested roles were added successfully.
+    if (toRemove.length > 0) {
+      const { error } = await supabase
+        .from("user_roles")
+        .delete()
+        .eq("user_id", uid)
+        .in("role", toRemove);
+      if (error) {
+        if (toAdd.length > 0) {
+          await supabase.from("user_roles").delete().eq("user_id", uid).in("role", toAdd);
+        }
+        return toast.error(error.message);
+      }
+    }
+
     await qc.invalidateQueries({ queryKey: ["team"] });
     toast.success("Acesso actualizado.");
   };
