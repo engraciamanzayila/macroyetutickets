@@ -18,7 +18,10 @@ import { Route as PromotoresRouteImport } from './routes/promotores'
 import { Route as AppBasesDadosRouteImport } from './routes/_app.bases-dados'
 import { Route as AppEncomendasRouteImport } from './routes/_app.encomendas'
 import { Route as AppEquipaRouteImport } from './routes/_app.equipa'
+import { Route as AppGestaoPromotoresRouteImport } from './routes/_app.gestao-promotores'
 import { Route as AppIdentidadeRouteImport } from './routes/_app.identidade'
+import { Route as AppPainelAdminRouteImport } from './routes/_app.painel-admin'
+import { Route as AppPainelPromotorRouteImport } from './routes/_app.painel-promotor'
 import { Route as AppPortariaRouteImport } from './routes/_app.portaria'
 import { Route as AppVisaoGeralRouteImport } from './routes/_app.visao-geral'
 import { Route as AppZohoRouteImport } from './routes/_app.zoho'
@@ -77,9 +80,24 @@ const AppEquipaRoute = AppEquipaRouteImport.update({
   path: '/equipa',
   getParentRoute: () => AppRoute,
 } as any)
+const AppGestaoPromotoresRoute = AppGestaoPromotoresRouteImport.update({
+  id: '/gestao-promotores',
+  path: '/gestao-promotores',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppIdentidadeRoute = AppIdentidadeRouteImport.update({
   id: '/identidade',
   path: '/identidade',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPainelAdminRoute = AppPainelAdminRouteImport.update({
+  id: '/painel-admin',
+  path: '/painel-admin',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPainelPromotorRoute = AppPainelPromotorRouteImport.update({
+  id: '/painel-promotor',
+  path: '/painel-promotor',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPortariaRoute = AppPortariaRouteImport.update({
@@ -158,7 +176,10 @@ export interface FileRoutesByFullPath {
   '/bases-dados': typeof AppBasesDadosRoute
   '/encomendas': typeof AppEncomendasRoute
   '/equipa': typeof AppEquipaRoute
+  '/gestao-promotores': typeof AppGestaoPromotoresRoute
   '/identidade': typeof AppIdentidadeRoute
+  '/painel-admin': typeof AppPainelAdminRoute
+  '/painel-promotor': typeof AppPainelPromotorRoute
   '/portaria': typeof AppPortariaRoute
   '/visao-geral': typeof AppVisaoGeralRoute
   '/zoho': typeof AppZohoRoute
@@ -182,7 +203,10 @@ export interface FileRoutesByTo {
   '/bases-dados': typeof AppBasesDadosRoute
   '/encomendas': typeof AppEncomendasRoute
   '/equipa': typeof AppEquipaRoute
+  '/gestao-promotores': typeof AppGestaoPromotoresRoute
   '/identidade': typeof AppIdentidadeRoute
+  '/painel-admin': typeof AppPainelAdminRoute
+  '/painel-promotor': typeof AppPainelPromotorRoute
   '/portaria': typeof AppPortariaRoute
   '/visao-geral': typeof AppVisaoGeralRoute
   '/zoho': typeof AppZohoRoute
@@ -208,7 +232,10 @@ export interface FileRoutesById {
   '/_app/bases-dados': typeof AppBasesDadosRoute
   '/_app/encomendas': typeof AppEncomendasRoute
   '/_app/equipa': typeof AppEquipaRoute
+  '/_app/gestao-promotores': typeof AppGestaoPromotoresRoute
   '/_app/identidade': typeof AppIdentidadeRoute
+  '/_app/painel-admin': typeof AppPainelAdminRoute
+  '/_app/painel-promotor': typeof AppPainelPromotorRoute
   '/_app/portaria': typeof AppPortariaRoute
   '/_app/visao-geral': typeof AppVisaoGeralRoute
   '/_app/zoho': typeof AppZohoRoute
@@ -234,7 +261,10 @@ export interface FileRouteTypes {
     | '/bases-dados'
     | '/encomendas'
     | '/equipa'
+    | '/gestao-promotores'
     | '/identidade'
+    | '/painel-admin'
+    | '/painel-promotor'
     | '/portaria'
     | '/visao-geral'
     | '/zoho'
@@ -258,7 +288,10 @@ export interface FileRouteTypes {
     | '/bases-dados'
     | '/encomendas'
     | '/equipa'
+    | '/gestao-promotores'
     | '/identidade'
+    | '/painel-admin'
+    | '/painel-promotor'
     | '/portaria'
     | '/visao-geral'
     | '/zoho'
@@ -283,7 +316,10 @@ export interface FileRouteTypes {
     | '/_app/bases-dados'
     | '/_app/encomendas'
     | '/_app/equipa'
+    | '/_app/gestao-promotores'
     | '/_app/identidade'
+    | '/_app/painel-admin'
+    | '/_app/painel-promotor'
     | '/_app/portaria'
     | '/_app/visao-geral'
     | '/_app/zoho'
@@ -379,11 +415,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEquipaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/gestao-promotores': {
+      id: '/_app/gestao-promotores'
+      path: '/gestao-promotores'
+      fullPath: '/gestao-promotores'
+      preLoaderRoute: typeof AppGestaoPromotoresRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/identidade': {
       id: '/_app/identidade'
       path: '/identidade'
       fullPath: '/identidade'
       preLoaderRoute: typeof AppIdentidadeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/painel-admin': {
+      id: '/_app/painel-admin'
+      path: '/painel-admin'
+      fullPath: '/painel-admin'
+      preLoaderRoute: typeof AppPainelAdminRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/painel-promotor': {
+      id: '/_app/painel-promotor'
+      path: '/painel-promotor'
+      fullPath: '/painel-promotor'
+      preLoaderRoute: typeof AppPainelPromotorRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/portaria': {
@@ -484,7 +541,10 @@ interface AppRouteChildren {
   AppBasesDadosRoute: typeof AppBasesDadosRoute
   AppEncomendasRoute: typeof AppEncomendasRoute
   AppEquipaRoute: typeof AppEquipaRoute
+  AppGestaoPromotoresRoute: typeof AppGestaoPromotoresRoute
   AppIdentidadeRoute: typeof AppIdentidadeRoute
+  AppPainelAdminRoute: typeof AppPainelAdminRoute
+  AppPainelPromotorRoute: typeof AppPainelPromotorRoute
   AppPortariaRoute: typeof AppPortariaRoute
   AppVisaoGeralRoute: typeof AppVisaoGeralRoute
   AppZohoRoute: typeof AppZohoRoute
@@ -498,7 +558,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppBasesDadosRoute: AppBasesDadosRoute,
   AppEncomendasRoute: AppEncomendasRoute,
   AppEquipaRoute: AppEquipaRoute,
+  AppGestaoPromotoresRoute: AppGestaoPromotoresRoute,
   AppIdentidadeRoute: AppIdentidadeRoute,
+  AppPainelAdminRoute: AppPainelAdminRoute,
+  AppPainelPromotorRoute: AppPainelPromotorRoute,
   AppPortariaRoute: AppPortariaRoute,
   AppVisaoGeralRoute: AppVisaoGeralRoute,
   AppZohoRoute: AppZohoRoute,
